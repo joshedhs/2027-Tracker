@@ -1,0 +1,3160 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2027 Tracker" />
+  <meta name="theme-color" content="#060913" />
+  <title>2027 Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Barlow Condensed, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       THEME TOKENS & BLUE SPECTRUM VARIABLES
+    ===================================================================== */
+    :root {
+      --bg-base: #050811;
+      --card-bg: rgba(11, 17, 32, 0.84);
+      --card-border: rgba(96, 165, 250, 0.15);
+      --accent: #3b82f6;
+      --accent-bright: #60a5fa;
+      --accent-deep: #1d4ed8;
+      --accent-glow: rgba(59, 130, 246, 0.42);
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --hero-grad: radial-gradient(120% 120% at 15% 10%, rgba(59, 130, 246, 0.36) 0%, rgba(17, 28, 56, 0.78) 52%, rgba(9, 14, 28, 0.96) 100%);
+    }
+
+    body[data-theme="glacier"] {
+      --accent: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --accent-deep: #0369a1;
+      --accent-glow: rgba(56, 189, 248, 0.42);
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --hero-grad: radial-gradient(120% 120% at 15% 10%, rgba(14, 165, 233, 0.36) 0%, rgba(12, 30, 52, 0.8) 52%, rgba(8, 14, 26, 0.96) 100%);
+    }
+
+    body[data-theme="sapphire"] {
+      --accent: #6366f1;
+      --accent-bright: #818cf8;
+      --accent-deep: #3730a3;
+      --accent-glow: rgba(99, 102, 241, 0.42);
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --hero-grad: radial-gradient(120% 120% at 15% 10%, rgba(99, 102, 241, 0.36) 0%, rgba(22, 24, 58, 0.82) 52%, rgba(9, 12, 26, 0.96) 100%);
+    }
+
+    body[data-theme="arctic"] {
+      --accent: #06b6d4;
+      --accent-bright: #22d3ee;
+      --accent-deep: #0e7490;
+      --accent-glow: rgba(34, 211, 238, 0.42);
+      --accent-soft: rgba(34, 211, 238, 0.15);
+      --hero-grad: radial-gradient(120% 120% at 15% 10%, rgba(6, 182, 212, 0.34) 0%, rgba(11, 32, 48, 0.8) 52%, rgba(7, 14, 24, 0.96) 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(60% 35% at 50% 0%, var(--accent-soft) 0%, transparent 70%),
+        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px;
+      background-attachment: fixed;
+    }
+
+    .font-display {
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .text-accent {
+      color: var(--accent-bright);
+    }
+
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.35rem;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    .bento-hero {
+      background: var(--hero-grad);
+      border-color: rgba(96, 165, 250, 0.28);
+      box-shadow: 0 18px 42px -16px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .card-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .btn-glow {
+      background: linear-gradient(135deg, var(--accent-bright) 0%, var(--accent) 55%, var(--accent-deep) 100%);
+      color: #ffffff;
+      box-shadow: 0 0 22px -4px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-glow:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 28px -2px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-glow:active {
+      transform: scale(0.97);
+    }
+
+    .ring-glow {
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+
+    .nav-pill-active {
+      background: #f8fafc;
+      color: #090d16;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.16);
+    }
+
+    .view-enter {
+      animation: fadeUp 0.22s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .muscle-zone {
+      cursor: pointer;
+      transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease, opacity 0.2s ease;
+    }
+    .muscle-zone:hover {
+      opacity: 0.95;
+      filter: brightness(1.25);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(96, 165, 250, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(96, 165, 250, 0.42);
+    }
+  </style>
+</head>
+<body data-theme="cobalt" class="antialiased selection:bg-blue-500/30 selection:text-white">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#050811]/85 border-b border-blue-400/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="switchTab('today')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-8 h-8 rounded-xl btn-glow flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+          </svg>
+        </div>
+        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-wide text-white uppercase">2027 Tracker</span>
+      </button>
+
+      <!-- Center Pill Navigation -->
+      <nav id="main-nav" class="order-3 lg:order-2 w-full lg:w-auto overflow-x-auto pb-0.5 lg:pb-0">
+        <div class="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08] min-w-max">
+          <!-- Rendered dynamically -->
+        </div>
+      </nav>
+
+      <!-- Right Clock, Sync & Theme Switcher -->
+      <div class="order-2 lg:order-3 flex items-center gap-2.5">
+        <div class="text-right hidden sm:block">
+          <div id="live-clock" class="text-xs font-mono font-semibold text-slate-200">--:--</div>
+          <div id="live-date-short" class="text-[11px] font-mono text-slate-400">--- --</div>
+        </div>
+        <button id="sync-status-btn" onclick="openCloudSyncPanel()" title="PC ↔ iPhone Cloud Sync"
+          class="h-9 px-3 rounded-full bg-white/[0.05] hover:bg-blue-500/20 border border-blue-400/20 flex items-center gap-2 text-xs font-mono text-slate-300 transition">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="sync-status-label" class="hidden sm:inline">Offline</span>
+        </button>
+        <button onclick="cycleBlueTheme()" title="Switch Blue Spectrum"
+          class="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-blue-500/20 border border-blue-400/20 flex items-center justify-center text-accent transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 2.5 2.5 0 002.5-2.5c0-.66-.27-1.26-.7-1.7a1.5 1.5 0 011.06-2.56H17a4 4 0 004-4c0-4.42-4.03-7.24-9-7.24z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main id="app-root" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-6 pb-16">
+    <!-- Rendered dynamically by JS -->
+  </main>
+
+  <!-- CUSTOM MODAL OVERLAY -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-md p-6 border-blue-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="font-display font-bold text-2xl tracking-wide text-white uppercase">Edit</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-slate-300 text-sm">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-4"></div>
+      <div class="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-white/[0.07]">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-slate-300">Cancel</button>
+        <button id="modal-confirm-btn" class="px-5 py-2 rounded-xl btn-glow text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast-text" class="px-4 py-2.5 rounded-full bg-slate-900/95 border border-blue-400/35 text-xs font-mono text-blue-100 shadow-lg shadow-blue-950/60"></div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONSTANTS & DEFAULT STATE
+    ===================================================================== */
+    const STORAGE_KEY = 'tracker_2027_v2_state';
+    const SYNC_CONFIG_KEY = 'tracker_2027_sync_config';
+
+    const THEMES = [
+      { id: 'cobalt', name: 'Electric Cobalt', swatch: '#3b82f6' },
+      { id: 'glacier', name: 'Glacier Sky', swatch: '#0ea5e9' },
+      { id: 'sapphire', name: 'Deep Sapphire', swatch: '#6366f1' },
+      { id: 'arctic', name: 'Arctic Cyan', swatch: '#06b6d4' }
+    ];
+
+    const TABS = [
+      { id: 'today', label: 'Today' },
+      { id: 'week', label: 'Week' },
+      { id: 'workouts', label: 'Workouts' },
+      { id: 'money', label: 'Money' },
+      { id: '2027', label: '2027' },
+      { id: 'notes', label: 'Notes' },
+      { id: 'me', label: 'Me' }
+    ];
+
+    const BODY_PARTS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Legs', 'Cardio', 'Full Body'];
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMoney(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    }
+
+    const DEFAULT_STATE = {
+      activeTab: 'today',
+      theme: 'cobalt',
+      userName: 'Alex',
+      lastActiveDate: getLocalDateKey(),
+      updatedAt: 0,
+
+      // Top 3 Priorities
+      top3: [
+        { id: 't1', text: 'Finish the proposal', done: true },
+        { id: 't2', text: '45 min strength session', done: false },
+        { id: 't3', text: 'Transfer monthly HYSA deposit', done: false }
+      ],
+
+      // Today's Plan
+      plan: [
+        { id: 'p1', time: '7:30am', title: 'Morning pages', meta: '15 min · repeats', section: 'MORNING', done: true },
+        { id: 'p2', time: '9:00am', title: 'Deep work block', meta: '2h · focus', section: 'MORNING', done: true },
+        { id: 'p3', time: '1:00pm', title: 'Lunch & protein shake', meta: '45 min', section: 'AFTERNOON', done: false },
+        { id: 'p4', time: '5:30pm', title: 'Gym — Upper Push', meta: '60 min', section: 'EVENING', done: false }
+      ],
+
+      // Daily Metrics
+      water: 5,
+      waterGoal: 8,
+      sleepHistory: [7.0, 7.5, 8.0, 6.5, 7.5, 7.2, 7.5],
+      moveMinutes: 20,
+      moveGoal: 30,
+      moveUndoStack: [],
+
+      // Protein Counter
+      protein: 90,
+      proteinGoal: 160,
+      proteinUndoStack: [],
+
+      // Reading
+      bookTitle: 'Atomic Habits',
+      readingPages: 10,
+      readingGoal: 20,
+
+      // Habits
+      habits: [
+        { id: 'h1', name: 'Move for 30 minutes', done: true, streak: 6 },
+        { id: 'h2', name: 'Read before bed', done: false, streak: 5 },
+        { id: 'h3', name: 'Phone down by 10pm', done: false, streak: 4 },
+        { id: 'h4', name: 'Hit protein target', done: false, streak: 3 }
+      ],
+
+      // Alcohol & Dry Streak
+      dryStreak: 9,
+      drinksToday: [],
+      allTimeDrinkCalories: 1450,
+
+      // Workouts & Body Weight & PRs
+      workoutStreak: 4,
+      selectedBodyParts: ['Chest', 'Arms'],
+      workouts: [
+        { id: 'w1', name: 'Upper Push Power', parts: ['Chest', 'Shoulders', 'Arms'], calories: 460, duration: 55, date: getLocalDateKey() },
+        { id: 'w2', name: 'Leg Day Squats', parts: ['Legs', 'Core'], calories: 540, duration: 60, date: getLocalDateKey(new Date(Date.now() - 86400000)) },
+        { id: 'w3', name: 'Back & Pull', parts: ['Back', 'Arms'], calories: 430, duration: 50, date: getLocalDateKey(new Date(Date.now() - 2 * 86400000)) },
+        { id: 'w4', name: 'Zone 2 Run + Core', parts: ['Cardio', 'Core'], calories: 390, duration: 40, date: getLocalDateKey(new Date(Date.now() - 3 * 86400000)) }
+      ],
+      weightUnit: 'lbs',
+      weightGoal: 175,
+      weightLogs: [
+        { id: 'wl1', weight: 184.6, date: getLocalDateKey(new Date(Date.now() - 21 * 86400000)) },
+        { id: 'wl2', weight: 183.2, date: getLocalDateKey(new Date(Date.now() - 14 * 86400000)) },
+        { id: 'wl3', weight: 182.0, date: getLocalDateKey(new Date(Date.now() - 7 * 86400000)) },
+        { id: 'wl4', weight: 180.8, date: getLocalDateKey() }
+      ],
+      prs: [
+        { id: 'pr1', name: 'Bench Press', value: 205, startValue: 185, unit: 'lbs', lowerIsBetter: false, date: getLocalDateKey() },
+        { id: 'pr2', name: 'Back Squat', value: 275, startValue: 245, unit: 'lbs', lowerIsBetter: false, date: getLocalDateKey() },
+        { id: 'pr3', name: 'Deadlift', value: 335, startValue: 305, unit: 'lbs', lowerIsBetter: false, date: getLocalDateKey() },
+        { id: 'pr4', name: 'Pull-Ups', value: 14, startValue: 10, unit: 'reps', lowerIsBetter: false, date: getLocalDateKey() },
+        { id: 'pr5', name: '5K Run', value: 23.5, startValue: 26.0, unit: 'min', lowerIsBetter: true, date: getLocalDateKey() }
+      ],
+
+      // Money (Invested + HYSA)
+      invested: 18500,
+      investedGoal: 35000,
+      hysa: 12400,
+      hysaGoal: 20000,
+      hysaApy: 4.5,
+      monthlyInvestRate: 800,
+      monthlyHysaRate: 500,
+      moneyLedger: [
+        { id: 'm1', account: 'invested', amount: 800, note: 'S&P 500 auto-invest', date: getLocalDateKey(new Date(Date.now() - 10 * 86400000)) },
+        { id: 'm2', account: 'hysa', amount: 500, note: 'Payday HYSA transfer', date: getLocalDateKey(new Date(Date.now() - 5 * 86400000)) }
+      ],
+
+      // 2027 Vision & Milestones
+      word2027: 'STEADY',
+      mantra2027: 'Small things, done every day.',
+      milestones2027: [
+        { id: 'ms1', text: 'Reach $50,000 combined Invested + HYSA', done: false },
+        { id: 'ms2', text: 'Hit 175 lbs lean body weight', done: false },
+        { id: 'ms3', text: 'Complete 200+ workouts in 2027', done: false },
+        { id: 'ms4', text: 'Run a sub-22 minute 5K', done: false }
+      ],
+
+      // Week Plan & Daily History
+      weekPlan: {
+        Mon: 'Upper Push + Deep Work',
+        Tue: 'Leg Day + Review Budget',
+        Wed: 'Zone 2 Run + Recovery',
+        Thu: 'Back & Arms + Read 30p',
+        Fri: 'Full Body + Dry Weekend Prep',
+        Sat: 'Long Walk + Meal Prep',
+        Sun: 'Rest + Plan Next Week'
+      },
+      dailyHistory: [
+        { date: getLocalDateKey(new Date(Date.now() - 3 * 86400000)), dry: true, drinkCals: 0, burnedCals: 390, water: 8, protein: 155, sleep: 7.5, weight: 181.6, workoutHit: true },
+        { date: getLocalDateKey(new Date(Date.now() - 2 * 86400000)), dry: true, drinkCals: 0, burnedCals: 430, water: 7, protein: 162, sleep: 7.2, weight: 181.2, workoutHit: true },
+        { date: getLocalDateKey(new Date(Date.now() - 1 * 86400000)), dry: true, drinkCals: 0, burnedCals: 540, water: 8, protein: 168, sleep: 7.5, weight: 181.0, workoutHit: true }
+      ],
+
+      // Notes
+      notes: [
+        { id: 'n1', title: '2027 Training Split', body: 'Mon: Push\nTue: Legs\nWed: Cardio/Core\nThu: Pull\nFri: Full Body', updated: getLocalDateKey() },
+        { id: 'n2', title: 'Financial Rules', body: 'Automate $800/mo into index funds and $500/mo into HYSA every payday before discretionary spending.', updated: getLocalDateKey() }
+      ]
+    };
+
+    /* =====================================================================
+       STATE LOADING, SAVING & THEME
+    ===================================================================== */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return structuredClone(DEFAULT_STATE);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          top3: Array.isArray(parsed.top3) ? parsed.top3 : structuredClone(DEFAULT_STATE.top3),
+          plan: Array.isArray(parsed.plan) ? parsed.plan : structuredClone(DEFAULT_STATE.plan),
+          sleepHistory: Array.isArray(parsed.sleepHistory) && parsed.sleepHistory.length === 7 ? parsed.sleepHistory : structuredClone(DEFAULT_STATE.sleepHistory),
+          habits: Array.isArray(parsed.habits) ? parsed.habits : structuredClone(DEFAULT_STATE.habits),
+          drinksToday: Array.isArray(parsed.drinksToday) ? parsed.drinksToday : [],
+          workouts: Array.isArray(parsed.workouts) ? parsed.workouts : structuredClone(DEFAULT_STATE.workouts),
+          weightLogs: Array.isArray(parsed.weightLogs) ? parsed.weightLogs : structuredClone(DEFAULT_STATE.weightLogs),
+          prs: Array.isArray(parsed.prs) ? parsed.prs : structuredClone(DEFAULT_STATE.prs),
+          moneyLedger: Array.isArray(parsed.moneyLedger) ? parsed.moneyLedger : structuredClone(DEFAULT_STATE.moneyLedger),
+          milestones2027: Array.isArray(parsed.milestones2027) ? parsed.milestones2027 : structuredClone(DEFAULT_STATE.milestones2027),
+          dailyHistory: Array.isArray(parsed.dailyHistory) ? parsed.dailyHistory : structuredClone(DEFAULT_STATE.dailyHistory),
+          notes: Array.isArray(parsed.notes) ? parsed.notes : structuredClone(DEFAULT_STATE.notes),
+          weekPlan: parsed.weekPlan && typeof parsed.weekPlan === 'object' ? { ...DEFAULT_STATE.weekPlan, ...parsed.weekPlan } : structuredClone(DEFAULT_STATE.weekPlan)
+        };
+      } catch (e) {
+        console.warn('Resetting corrupted state:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        if (!isApplyingRemote) {
+          state.updatedAt = Date.now();
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        scheduleCloudPush();
+      } catch (e) {
+        console.warn('Save failed:', e);
+      }
+    }
+
+    function applyTheme() {
+      document.body.setAttribute('data-theme', state.theme || 'cobalt');
+    }
+
+    function cycleBlueTheme() {
+      const idx = THEMES.findIndex(t => t.id === state.theme);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      state.theme = next.id;
+      applyTheme();
+      saveState();
+      render();
+      showToast(`Theme: ${next.name}`);
+    }
+
+    function setTheme(themeId) {
+      state.theme = themeId;
+      applyTheme();
+      saveState();
+      render();
+      const t = THEMES.find(x => x.id === themeId);
+      if (t) showToast(`Theme: ${t.name}`);
+    }
+
+    /* =====================================================================
+       TOAST & CUSTOM MODAL HELPERS
+    ===================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    let modalConfirmCallback = null;
+    function openModal(title, bodyHtml, onConfirm, confirmLabel = 'Save') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmLabel;
+      modalConfirmCallback = onConfirm;
+      btn.onclick = () => {
+        if (modalConfirmCallback) modalConfirmCallback();
+      };
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      modalConfirmCallback = null;
+    }
+
+    /* =====================================================================
+       MIDNIGHT ROLLOVER
+    ===================================================================== */
+    function checkMidnightRollover(force = false) {
+      const todayKey = getLocalDateKey();
+      if (!force && state.lastActiveDate === todayKey) return false;
+
+      const archiveDate = state.lastActiveDate || todayKey;
+      const drinkCals = state.drinksToday.reduce((s, d) => s + (Number(d.calories) || 0), 0);
+      const isDry = state.drinksToday.length === 0;
+      const burnedToday = state.workouts
+        .filter(w => w.date === archiveDate)
+        .reduce((s, w) => s + (Number(w.calories) || 0), 0);
+      const latestWeight = state.weightLogs.length ? state.weightLogs[state.weightLogs.length - 1].weight : null;
+      const lastSleep = state.sleepHistory[state.sleepHistory.length - 1] || 7.5;
+
+      state.dailyHistory = state.dailyHistory.filter(h => h.date !== archiveDate);
+      state.dailyHistory.push({
+        date: archiveDate,
+        dry: isDry,
+        drinkCals,
+        burnedCals: burnedToday,
+        water: state.water,
+        protein: state.protein,
+        sleep: lastSleep,
+        weight: latestWeight,
+        workoutHit: burnedToday > 0
+      });
+      if (state.dailyHistory.length > 60) {
+        state.dailyHistory = state.dailyHistory.slice(-60);
+      }
+
+      state.allTimeDrinkCalories = (Number(state.allTimeDrinkCalories) || 0) + drinkCals;
+      if (isDry) {
+        state.dryStreak = (Number(state.dryStreak) || 0) + 1;
+      } else {
+        state.dryStreak = 0;
+      }
+
+      state.water = 0;
+      state.moveMinutes = 0;
+      state.moveUndoStack = [];
+      state.protein = 0;
+      state.proteinUndoStack = [];
+      state.readingPages = 0;
+      state.drinksToday = [];
+      state.habits.forEach(h => { h.done = false; });
+      state.top3.forEach(t => { t.done = false; });
+      state.plan.forEach(p => { p.done = false; });
+      state.sleepHistory = [...state.sleepHistory.slice(1), 7.5];
+      state.lastActiveDate = todayKey;
+
+      saveState();
+      return true;
+    }
+
+    function triggerManualRollover() {
+      openModal(
+        'End Day & Rollover',
+        `<p class="text-sm text-slate-300 leading-relaxed">Archive today's metrics into your 7-Day Scorecard, update your Dry Streak, and reset daily counters for a fresh day?</p>`,
+        () => {
+          checkMidnightRollover(true);
+          closeModal();
+          render();
+          showToast('Day archived & counters reset!');
+        },
+        'Rollover Day'
+      );
+    }
+
+    /* =====================================================================
+       COMPUTED METRICS & PROJECTIONS
+    ===================================================================== */
+    function getTodayDrinkCalories() {
+      return state.drinksToday.reduce((sum, d) => sum + (Number(d.calories) || 0), 0);
+    }
+
+    function getTotalBurnedCalories() {
+      return state.workouts.reduce((sum, w) => sum + (Number(w.calories) || 0), 0);
+    }
+
+    function getTodayBurnedCalories() {
+      const todayKey = getLocalDateKey();
+      return state.workouts
+        .filter(w => w.date === todayKey)
+        .reduce((sum, w) => sum + (Number(w.calories) || 0), 0);
+    }
+
+    function getAllTimeDrinkCalories() {
+      return (Number(state.allTimeDrinkCalories) || 0) + getTodayDrinkCalories();
+    }
+
+    function getDailyCompletionPct() {
+      const checks = [];
+      const topDone = state.top3.filter(t => t.done).length;
+      checks.push(state.top3.length ? topDone / state.top3.length : 1);
+      const planDone = state.plan.filter(p => p.done).length;
+      checks.push(state.plan.length ? planDone / state.plan.length : 1);
+      const habDone = state.habits.filter(h => h.done).length;
+      checks.push(state.habits.length ? habDone / state.habits.length : 1);
+      checks.push(Math.min(1, state.water / Math.max(1, state.waterGoal)));
+      checks.push(Math.min(1, state.moveMinutes / Math.max(1, state.moveGoal)));
+      checks.push(Math.min(1, state.protein / Math.max(1, state.proteinGoal)));
+      checks.push(Math.min(1, state.readingPages / Math.max(1, state.readingGoal)));
+      const avg = checks.reduce((a, b) => a + b, 0) / checks.length;
+      return Math.round(avg * 100);
+    }
+
+    function getBodyPartCounts() {
+      const counts = {};
+      BODY_PARTS.forEach(p => { counts[p] = 0; });
+      state.workouts.forEach(w => {
+        const parts = Array.isArray(w.parts) ? w.parts : [];
+        parts.forEach(p => {
+          if (counts[p] !== undefined) counts[p] += 1;
+          if (p === 'Full Body') {
+            ['Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Legs'].forEach(m => { counts[m] += 0.5; });
+          }
+        });
+      });
+      return counts;
+    }
+
+    function get2027Projections() {
+      const now = new Date();
+      const end2027 = new Date(2027, 11, 31);
+      const msLeft = Math.max(86400000, end2027 - now);
+      const monthsLeft = Math.max(1, msLeft / (1000 * 60 * 60 * 24 * 30.4375));
+      const weeksLeft = Math.max(1, msLeft / (1000 * 60 * 60 * 24 * 7));
+
+      const rInv = 0.07 / 12;
+      const rHysa = (Number(state.hysaApy) || 4.5) / 100 / 12;
+      let projInv = Number(state.invested) || 0;
+      let projHysa = Number(state.hysa) || 0;
+      const mInv = Number(state.monthlyInvestRate) || 0;
+      const mHysa = Number(state.monthlyHysaRate) || 0;
+      for (let i = 0; i < Math.round(monthsLeft); i++) {
+        projInv = projInv * (1 + rInv) + mInv;
+        projHysa = projHysa * (1 + rHysa) + mHysa;
+      }
+
+      const totalWorkouts = state.workouts.length;
+      const avgCals = totalWorkouts ? Math.round(getTotalBurnedCalories() / totalWorkouts) : 450;
+      const workoutsPerWeek = Math.max(2, Math.min(7, state.workoutStreak || 3));
+      const projWorkouts = Math.round(totalWorkouts + workoutsPerWeek * weeksLeft);
+      const projCalories = Math.round(getTotalBurnedCalories() + workoutsPerWeek * weeksLeft * avgCals);
+
+      let goalDateText = 'Log 2+ weigh-ins';
+      if (state.weightLogs.length >= 2) {
+        const sorted = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date));
+        const first = sorted[0];
+        const last = sorted[sorted.length - 1];
+        const diffGoal = state.weightGoal - last.weight;
+        if (Math.abs(diffGoal) <= 0.5) {
+          goalDateText = 'Goal Reached!';
+        } else {
+          const daysSpan = Math.max(1, (new Date(last.date) - new Date(first.date)) / 86400000);
+          const ratePerDay = (last.weight - first.weight) / daysSpan;
+          if ((diffGoal < 0 && ratePerDay < -0.01) || (diffGoal > 0 && ratePerDay > 0.01)) {
+            const daysNeeded = Math.min(730, Math.round(diffGoal / ratePerDay));
+            const eta = new Date(Date.now() + daysNeeded * 86400000);
+            goalDateText = eta.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          } else {
+            goalDateText = 'Adjust trend';
+          }
+        }
+      }
+
+      return {
+        monthsLeft: Math.round(monthsLeft),
+        projTotalWealth: Math.round(projInv + projHysa),
+        projInv: Math.round(projInv),
+        projHysa: Math.round(projHysa),
+        projWorkouts,
+        projCalories,
+        goalDateText
+      };
+    }
+
+    /* =====================================================================
+       NAVIGATION & CLOCK
+    ===================================================================== */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const clock = document.getElementById('live-clock');
+      const dateShort = document.getElementById('live-date-short');
+      if (clock) {
+        clock.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+      }
+      if (dateShort) {
+        dateShort.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+    }
+
+    function renderNav() {
+      const navInner = document.querySelector('#main-nav > div');
+      if (!navInner) return;
+      navInner.innerHTML = TABS.map(tab => {
+        const active = state.activeTab === tab.id;
+        return `
+          <button onclick="switchTab('${tab.id}')"
+            class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
+              active
+                ? 'nav-pill-active'
+                : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+            }">
+            ${tab.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
+       VIEW 1: TODAY DASHBOARD
+    ===================================================================== */
+    function renderToday() {
+      const now = new Date();
+      const weekday = now.toLocaleDateString('en-US', { weekday: 'long' });
+      const monthShort = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+      const dayNum = now.getDate();
+      const hr = now.getHours();
+      const greeting = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+
+      const pct = getDailyCompletionPct();
+      const ringR = 34;
+      const ringC = 2 * Math.PI * ringR;
+      const ringOffset = ringC * (1 - pct / 100);
+
+      const nextPlan = state.plan.find(p => !p.done);
+      const nextText = nextPlan ? `Next up: ${nextPlan.title}${nextPlan.time ? ' at ' + nextPlan.time : ''}.` : 'All planned items complete.';
+
+      const target2027 = new Date(2027, 0, 1);
+      const daysTo2027 = Math.ceil((target2027 - now) / 86400000);
+      const countdownLabel = daysTo2027 > 0
+        ? `${daysTo2027} day${daysTo2027 === 1 ? '' : 's'} to 2027`
+        : `${Math.max(0, Math.ceil((new Date(2028, 0, 1) - now) / 86400000))} days left in 2027`;
+      const yearStart = new Date(now.getFullYear(), 0, 1);
+      const yearEnd = new Date(now.getFullYear() + 1, 0, 1);
+      const yearPct = Math.min(100, Math.max(2, Math.round(((now - yearStart) / (yearEnd - yearStart)) * 100)));
+
+      // Sleep
+      const sleepToday = state.sleepHistory[state.sleepHistory.length - 1] || 7.5;
+      const sleepAvg = (state.sleepHistory.reduce((a, b) => a + b, 0) / state.sleepHistory.length).toFixed(1);
+      const dayLetters = ['W', 'T', 'F', 'S', 'S', 'M', 'T'];
+
+      // Move ring
+      const movePct = Math.min(1, state.moveMinutes / Math.max(1, state.moveGoal));
+      const moveR = 28;
+      const moveC = 2 * Math.PI * moveR;
+      const moveOffset = moveC * (1 - movePct);
+
+      // Protein
+      const proteinPct = Math.min(100, Math.round((state.protein / Math.max(1, state.proteinGoal)) * 100));
+
+      // Water Glass
+      const waterPct = Math.min(100, Math.round((state.water / Math.max(1, state.waterGoal)) * 100));
+      const glassFillH = Math.round((waterPct / 100) * 58);
+      const glassFillY = 73 - glassFillH;
+
+      // Reading
+      const readPct = Math.min(100, Math.round((state.readingPages / Math.max(1, state.readingGoal)) * 100));
+
+      // Alcohol & Burned vs Drank
+      const drinkCalsToday = getTodayDrinkCalories();
+      const burnedToday = getTodayBurnedCalories();
+      const totalCalsComp = Math.max(1, burnedToday + drinkCalsToday);
+      const burnedShare = Math.round((burnedToday / totalCalsComp) * 100);
+      const netToday = burnedToday - drinkCalsToday;
+
+      // Today's Plan grouped by section
+      const sections = ['MORNING', 'AFTERNOON', 'EVENING', 'ANYTIME'];
+      const planDoneCount = state.plan.filter(p => p.done).length;
+      const topDoneCount = state.top3.filter(t => t.done).length;
+      const habDoneCount = state.habits.filter(h => h.done).length;
+      const totalWealth = (Number(state.invested) || 0) + (Number(state.hysa) || 0);
+      const doneMs = state.milestones2027.filter(m => m.done).length;
+
+      return `
+        <div class="view-enter space-y-4">
+          <!-- ROW 1: HERO DATE + CLEAR YOUR HEAD + TOP 3 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- HERO DATE CARD -->
+            <section class="lg:col-span-5 bento-card bento-hero p-5 sm:p-6 flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <div class="text-xs font-mono text-blue-200/80 mb-0.5">${weekday}</div>
+                  <div class="font-display font-extrabold text-5xl sm:text-6xl leading-none tracking-tight">
+                    <span class="text-white">${monthShort}</span>
+                    <span class="text-accent ml-1.5">${dayNum}</span>
+                  </div>
+                  <div class="mt-3 text-sm font-semibold text-white">${greeting}, ${escapeHtml(state.userName)}.</div>
+                  <div class="text-xs text-blue-100/70 mt-0.5">${escapeHtml(nextText)}</div>
+                </div>
+                <!-- Completion Ring -->
+                <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                  <svg class="w-20 h-20 -rotate-90 ring-glow" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="${ringR}" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="none" />
+                    <circle cx="40" cy="40" r="${ringR}" stroke="var(--accent-bright)" stroke-width="6" stroke-linecap="round" fill="none"
+                      stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" class="transition-all duration-500" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="font-display font-bold text-2xl leading-none text-white">${pct}<span class="text-xs">%</span></span>
+                    <span class="text-[9px] font-mono text-blue-200/70 uppercase">today</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-3 border-t border-white/10">
+                <div class="flex items-center justify-between text-[11px] font-mono text-blue-100/75 mb-1.5">
+                  <span>${countdownLabel}</span>
+                  <span>${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full rounded-full btn-glow" style="width:${yearPct}%"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- CLEAR YOUR HEAD -->
+            <section class="lg:col-span-4 bento-card p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="card-label">✦ Clear Your Head</span>
+                <span class="text-[11px] font-mono text-slate-500">one thought per line</span>
+              </div>
+              <textarea id="brain-dump-input" rows="3"
+                placeholder="dentist tue 4pm&#10;gym 6pm&#10;buy protein powder"
+                class="w-full rounded-2xl bg-slate-950/75 border border-white/[0.08] px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-400/50 resize-none"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="appendBrainChip('call Mom 6pm')" class="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-[11px] font-mono text-slate-400">call Mom 6pm</button>
+                  <button onclick="appendBrainChip('walk 7pm')" class="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-[11px] font-mono text-slate-400">walk 7pm</button>
+                </div>
+                <button onclick="sortBrainDump()" class="px-4 py-1.5 rounded-full btn-glow text-xs font-semibold">Sort it →</button>
+              </div>
+            </section>
+
+            <!-- TOP 3 PRIORITIES -->
+            <section class="lg:col-span-3 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="card-label">◎ Top 3</span>
+                  <span class="text-xs font-mono text-slate-400">${topDoneCount}/${state.top3.length}</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${state.top3.map(item => `
+                    <div class="flex items-center justify-between gap-2 group py-1 border-b border-white/[0.05] last:border-0">
+                      <button onclick="toggleTop3('${item.id}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+                        <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition ${
+                          item.done ? 'bg-blue-500 border-blue-400 text-white shadow-[0_0_10px_rgba(59,130,246,0.6)]' : 'border-slate-600 hover:border-blue-400'
+                        }">
+                          ${item.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </span>
+                        <span class="text-sm truncate ${item.done ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(item.text)}</span>
+                      </button>
+                      <button onclick="editTop3('${item.id}')" class="opacity-0 group-hover:opacity-100 text-[11px] font-mono text-slate-500 hover:text-accent transition">edit</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="text-[11px] font-mono text-slate-500 mt-2">Tap to check · hover to edit</div>
+            </section>
+          </div>
+
+          <!-- ROW 2: TODAY'S PLAN + WATER + SLEEP + MOVE + PROTEIN -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- TODAY'S PLAN -->
+            <section class="lg:col-span-4 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="card-label">🕒 Today's Plan</span>
+                  <span class="text-xs font-mono text-slate-400">${planDoneCount} of ${state.plan.length}</span>
+                </div>
+                <div class="space-y-3.5 max-h-[360px] overflow-y-auto pr-1">
+                  ${sections.map(sec => {
+                    const items = state.plan.filter(p => (p.section || 'ANYTIME') === sec);
+                    if (!items.length) return '';
+                    return `
+                      <div>
+                        <div class="text-[10px] font-mono text-slate-500 tracking-widest mb-1.5">${sec}</div>
+                        <div class="space-y-2">
+                          ${items.map(p => `
+                            <div class="flex items-center justify-between gap-2 group">
+                              <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-[11px] font-mono text-slate-500 w-14 shrink-0">${escapeHtml(p.time || '—')}</span>
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${p.done ? 'bg-slate-600' : 'bg-blue-400 shadow-[0_0_6px_rgba(96,165,250,0.9)]'}"></span>
+                                <div class="min-w-0">
+                                  <div class="text-sm truncate ${p.done ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(p.title)}</div>
+                                  ${p.meta ? `<div class="text-[10px] text-slate-500">${escapeHtml(p.meta)}</div>` : ''}
+                                </div>
+                              </div>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="deletePlanItem('${p.id}')" class="opacity-0 group-hover:opacity-100 text-[11px] text-slate-600 hover:text-rose-400 px-1">✕</button>
+                                <button onclick="togglePlanItem('${p.id}')" class="w-5 h-5 rounded-full border flex items-center justify-center transition ${
+                                  p.done ? 'bg-blue-500 border-blue-400 text-white' : 'border-slate-600 hover:border-blue-400'
+                                }">
+                                  ${p.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                                </button>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <form onsubmit="addQuickPlan(event)" class="mt-4 pt-3 border-t border-white/[0.06] flex gap-2">
+                <input id="quick-plan-input" type="text" placeholder="Add to today: lunch with Sam 1pm"
+                  class="flex-1 rounded-xl bg-slate-950/75 border border-white/[0.08] px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400/50" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-white/[0.07] hover:bg-blue-500/30 text-xs font-semibold text-blue-200">+</button>
+              </form>
+            </section>
+
+            <!-- RIGHT 8-COL STACK: WATER, SLEEP, MOVE, PROTEIN -->
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- WATER (REALISTIC TAPERED DRINKING GLASS) -->
+              <section class="bento-card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="card-label">💧 Water</span>
+                  <span class="text-xs font-mono text-slate-400">${waterPct}%</span>
+                </div>
+                <div class="flex items-center gap-3.5 my-1">
+                  <svg viewBox="0 0 64 84" class="w-14 h-[74px] shrink-0 overflow-visible" aria-label="Water glass">
+                    <defs>
+                      <clipPath id="waterGlassClip">
+                        <path d="M12 13 L52 13 L46.5 70 Q46 73 43 73 L21 73 Q18 73 17.5 70 Z" />
+                      </clipPath>
+                      <linearGradient id="waterLiquidGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="var(--accent-bright)" stop-opacity="0.95" />
+                        <stop offset="100%" stop-color="var(--accent-deep)" stop-opacity="0.92" />
+                      </linearGradient>
+                      <linearGradient id="glassBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="rgba(255,255,255,0.12)" />
+                        <stop offset="25%" stop-color="rgba(255,255,255,0.02)" />
+                        <stop offset="80%" stop-color="rgba(148,163,184,0.03)" />
+                        <stop offset="100%" stop-color="rgba(255,255,255,0.1)" />
+                      </linearGradient>
+                    </defs>
+
+                    <path d="M9 10 L55 10 L48.5 72 Q48 76 44 76 L20 76 Q16 76 15.5 72 Z"
+                      fill="url(#glassBodyGrad)" stroke="rgba(148,163,184,0.34)" stroke-width="1.5" stroke-linejoin="round" />
+
+                    <g clip-path="url(#waterGlassClip)">
+                      <rect x="8" y="${glassFillY}" width="48" height="${glassFillH + 6}" fill="url(#waterLiquidGrad)" class="transition-all duration-300" />
+                      ${waterPct > 0 ? `<ellipse cx="32" cy="${glassFillY}" rx="20" ry="2.6" fill="rgba(191,219,254,0.65)" />` : ''}
+                    </g>
+
+                    <ellipse cx="32" cy="10" rx="23" ry="2.8" fill="none" stroke="rgba(203,213,225,0.45)" stroke-width="1.2" />
+                    <path d="M16 17 L20 69" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" />
+                    <path d="M21 72 Q32 74 43 72" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round" />
+                  </svg>
+                  <div>
+                    <div class="font-display font-extrabold text-4xl leading-none text-white">
+                      ${state.water}<span class="text-lg text-slate-400 font-normal">/${state.waterGoal}</span>
+                    </div>
+                    <div class="flex gap-1 mt-2 flex-wrap">
+                      ${Array.from({ length: Math.min(10, state.waterGoal) }).map((_, i) => `
+                        <span class="w-1.5 h-1.5 rounded-full ${i < state.water ? 'bg-blue-400 shadow-[0_0_6px_rgba(96,165,250,0.9)]' : 'bg-slate-700'}"></span>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 mt-3">
+                  <button onclick="adjustWater(-1)" class="flex-1 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-sm font-bold text-slate-200">−</button>
+                  <button onclick="adjustWater(1)" class="flex-1 py-1.5 rounded-xl btn-glow text-sm font-bold">+</button>
+                </div>
+              </section>
+
+              <!-- SLEEP -->
+              <section class="bento-card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="card-label">🌙 Sleep</span>
+                  <span class="text-[11px] font-mono text-slate-400">7-night avg ${sleepAvg}h</span>
+                </div>
+                <div class="flex items-center justify-between my-1">
+                  <div class="font-display font-extrabold text-4xl text-white">
+                    ${sleepToday}<span class="text-lg text-slate-400 font-normal ml-0.5">h</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="adjustSleep(-0.5)" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-sm font-bold">−</button>
+                    <button onclick="adjustSleep(0.5)" class="w-8 h-8 rounded-full btn-glow text-sm font-bold">+</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5 items-end h-16 mt-2">
+                  ${state.sleepHistory.map((hrs, idx) => {
+                    const isToday = idx === state.sleepHistory.length - 1;
+                    const barH = Math.max(18, Math.min(100, Math.round((hrs / 10) * 100)));
+                    return `
+                      <div class="flex flex-col items-center gap-1 h-full justify-end">
+                        <div class="w-full rounded-md transition-all duration-300 ${isToday ? 'btn-glow' : 'bg-slate-700/75'}" style="height:${barH}%"></div>
+                        <span class="text-[10px] font-mono ${isToday ? 'text-accent font-bold' : 'text-slate-500'}">${dayLetters[idx]}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <!-- MOVE -->
+              <section class="bento-card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="card-label">🏃 Move</span>
+                  <span class="text-[11px] font-mono text-slate-400">goal ${state.moveGoal} min</span>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                    <svg class="w-16 h-16 -rotate-90 ring-glow" viewBox="0 0 68 68">
+                      <circle cx="34" cy="34" r="${moveR}" stroke="rgba(255,255,255,0.08)" stroke-width="5.5" fill="none" />
+                      <circle cx="34" cy="34" r="${moveR}" stroke="var(--accent-bright)" stroke-width="5.5" stroke-linecap="round" fill="none"
+                        stroke-dasharray="${moveC.toFixed(1)}" stroke-dashoffset="${moveOffset.toFixed(1)}" class="transition-all duration-300" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                      <span class="font-display font-bold text-xl leading-none text-white">${state.moveMinutes}</span>
+                      <span class="text-[9px] font-mono text-slate-400">min</span>
+                    </div>
+                  </div>
+                  <div class="flex-1 space-y-1.5">
+                    <button onclick="addMove(10)" class="w-full py-1.5 rounded-full btn-glow text-xs font-mono font-semibold">+ 10 min</button>
+                    <div class="flex gap-1.5">
+                      <button onclick="addMove(5)" class="flex-1 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-mono text-slate-200">+ 5</button>
+                      <button onclick="undoMove()" class="px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-[11px] font-mono text-slate-400">Undo</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- PROTEIN COUNTER -->
+              <section class="bento-card p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="card-label">🥩 Protein</span>
+                  <button onclick="editProteinGoal()" class="text-[11px] font-mono text-accent hover:underline">goal ${state.proteinGoal}g</button>
+                </div>
+                <div class="flex items-baseline justify-between my-1">
+                  <div class="font-display font-extrabold text-4xl text-white">
+                    ${state.protein}<span class="text-lg text-slate-400 font-normal">/${state.proteinGoal}g</span>
+                  </div>
+                  <span class="text-xs font-mono text-accent">${proteinPct}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/[0.08] overflow-hidden mb-3">
+                  <div class="h-full rounded-full btn-glow transition-all duration-300" style="width:${proteinPct}%"></div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="addProtein(20)" class="flex-1 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-mono font-semibold text-slate-200">+20g</button>
+                  <button onclick="addProtein(30)" class="flex-1 py-1.5 rounded-xl btn-glow text-xs font-mono font-semibold">+30g</button>
+                  <button onclick="addProtein(50)" class="flex-1 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-mono font-semibold text-slate-200">+50g</button>
+                  <button onclick="undoProtein()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-[11px] font-mono text-slate-400">↺</button>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- ROW 3: HABITS + READING + ALCOHOL & DRY STREAK -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- HABITS -->
+            <section class="lg:col-span-4 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="card-label">↻ Habits</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono text-slate-400">${habDoneCount}/${state.habits.length} today</span>
+                    <button onclick="openAddHabitModal()" class="text-xs font-mono text-accent hover:underline">+ Add</button>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  ${state.habits.map(h => `
+                    <div class="flex items-center justify-between gap-2 group">
+                      <button onclick="toggleHabit('${h.id}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+                        <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition ${
+                          h.done ? 'bg-blue-500 border-blue-400 text-white' : 'border-slate-600 hover:border-blue-400'
+                        }">
+                          ${h.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </span>
+                        <span class="text-sm truncate ${h.done ? 'text-white font-medium' : 'text-slate-300'}">${escapeHtml(h.name)}</span>
+                      </button>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[11px] font-mono text-slate-400">${h.streak}d</span>
+                        <button onclick="deleteHabit('${h.id}')" class="opacity-0 group-hover:opacity-100 text-[11px] text-slate-600 hover:text-rose-400">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+
+            <!-- READING -->
+            <section class="lg:col-span-3 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="card-label">📖 Reading</span>
+                  <button onclick="editBookModal()" class="text-[11px] font-mono text-accent hover:underline">Edit</button>
+                </div>
+                <div class="text-sm font-medium text-slate-200 truncate">${escapeHtml(state.bookTitle)}</div>
+                <div class="font-display font-extrabold text-4xl text-white mt-2">
+                  ${state.readingPages}<span class="text-base text-slate-400 font-normal ml-1">/${state.readingGoal} pages</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-white/[0.08] overflow-hidden mt-3">
+                  <div class="h-full rounded-full btn-glow transition-all duration-300" style="width:${readPct}%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-4">
+                <button onclick="adjustReading(-1)" class="w-9 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-sm font-bold">−</button>
+                <button onclick="adjustReading(1)" class="flex-1 py-1.5 rounded-xl btn-glow text-xs font-mono font-bold">+1</button>
+                <button onclick="adjustReading(5)" class="flex-1 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-mono font-semibold text-slate-200">+5</button>
+              </div>
+            </section>
+
+            <!-- ALCOHOL & DRY STREAK + BURNED VS DRANK -->
+            <section class="lg:col-span-5 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="card-label">🥃 Alcohol & Dry Streak</span>
+                  <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30">
+                    <span class="text-xs font-mono text-blue-200 font-semibold">🔥 ${state.dryStreak}d Dry</span>
+                    <button onclick="adjustDryStreak(-1)" class="w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 text-[10px] leading-none">−</button>
+                    <button onclick="adjustDryStreak(1)" class="w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 text-[10px] leading-none">+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-baseline justify-between mb-3">
+                  <div>
+                    <span class="font-display font-extrabold text-4xl text-white">${state.drinksToday.length}</span>
+                    <span class="text-xs font-mono text-slate-400 ml-1">drink${state.drinksToday.length === 1 ? '' : 's'} today</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="font-mono font-semibold text-sm ${drinkCalsToday > 0 ? 'text-rose-300' : 'text-emerald-400'}">${drinkCalsToday} kcal</span>
+                    <div class="text-[10px] font-mono text-slate-500">alcohol today</div>
+                  </div>
+                </div>
+
+                <!-- Quick Log Drink Buttons -->
+                <div class="grid grid-cols-5 gap-1.5 mb-3">
+                  <button onclick="logDrink('Beer', 150)" class="py-1.5 rounded-xl bg-white/[0.06] hover:bg-blue-500/20 border border-white/[0.06] text-[11px] font-mono text-slate-200">🍺 150</button>
+                  <button onclick="logDrink('Wine', 125)" class="py-1.5 rounded-xl bg-white/[0.06] hover:bg-blue-500/20 border border-white/[0.06] text-[11px] font-mono text-slate-200">🍷 125</button>
+                  <button onclick="logDrink('Cocktail', 220)" class="py-1.5 rounded-xl bg-white/[0.06] hover:bg-blue-500/20 border border-white/[0.06] text-[11px] font-mono text-slate-200">🍸 220</button>
+                  <button onclick="logDrink('Shot', 100)" class="py-1.5 rounded-xl bg-white/[0.06] hover:bg-blue-500/20 border border-white/[0.06] text-[11px] font-mono text-slate-200">🥃 100</button>
+                  <button onclick="openCustomDrinkModal()" class="py-1.5 rounded-xl btn-glow text-[11px] font-mono font-semibold">+ Cust</button>
+                </div>
+
+                ${state.drinksToday.length ? `
+                  <div class="flex flex-wrap gap-1.5 mb-3">
+                    ${state.drinksToday.map(d => `
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/25 text-[11px] font-mono text-rose-200">
+                        ${escapeHtml(d.name)} (${d.calories})
+                        <button onclick="removeDrink('${d.id}')" class="hover:text-white">✕</button>
+                      </span>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Today Burned vs Drank Bar -->
+              <div class="pt-3 border-t border-white/[0.07]">
+                <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
+                  <span class="text-blue-300">⚡ Burned ${burnedToday}</span>
+                  <span class="${netToday >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">Net ${netToday >= 0 ? '+' : ''}${netToday} kcal</span>
+                  <span class="text-rose-300">🥃 Drank ${drinkCalsToday}</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-900 overflow-hidden flex">
+                  <div class="h-full btn-glow" style="width:${burnedToday === 0 && drinkCalsToday === 0 ? 100 : burnedShare}%"></div>
+                  ${drinkCalsToday > 0 ? `<div class="h-full bg-rose-500/80" style="width:${100 - burnedShare}%"></div>` : ''}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ROW 4: QUICK SHORTCUT STRIP -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <button onclick="switchTab('workouts')" class="bento-card p-4 text-left flex items-center justify-between hover:border-blue-400/40">
+              <div>
+                <div class="card-label">🔥 Workouts</div>
+                <div class="font-display font-bold text-2xl text-white mt-0.5">${state.workoutStreak}d Streak · ${getTotalBurnedCalories().toLocaleString()} kcal</div>
+              </div>
+              <span class="text-accent text-lg">→</span>
+            </button>
+            <button onclick="switchTab('money')" class="bento-card p-4 text-left flex items-center justify-between hover:border-blue-400/40">
+              <div>
+                <div class="card-label">💎 Invested + HYSA</div>
+                <div class="font-display font-bold text-2xl text-white mt-0.5">${formatMoney(totalWealth)}</div>
+              </div>
+              <span class="text-accent text-lg">→</span>
+            </button>
+            <button onclick="switchTab('2027')" class="bento-card p-4 text-left flex items-center justify-between hover:border-blue-400/40">
+              <div>
+                <div class="card-label">◎ 2027 · ${escapeHtml(state.word2027)}</div>
+                <div class="font-display font-bold text-2xl text-white mt-0.5">${doneMs}/${state.milestones2027.length} Milestones</div>
+              </div>
+              <span class="text-accent text-lg">→</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       VIEW 2: WEEK & 7-DAY SCORECARD
+    ===================================================================== */
+    function renderWeek() {
+      const recent7 = state.dailyHistory.slice(-7);
+      const dryDays = recent7.filter(d => d.dry).length;
+      const workoutsHit = recent7.filter(d => d.workoutHit).length;
+      const netCals7 = recent7.reduce((s, d) => s + ((Number(d.burnedCals) || 0) - (Number(d.drinkCals) || 0)), 0);
+      const avgProt = recent7.length ? Math.round(recent7.reduce((s, d) => s + (Number(d.protein) || 0), 0) / recent7.length) : 0;
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      return `
+        <div class="view-enter space-y-4">
+          <!-- 7-DAY SCORECARD -->
+          <section class="bento-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="card-label">📊 7-Day Scorecard (Auto Midnight Rollover)</span>
+                <div class="text-xs text-slate-400 mt-0.5">Archived automatically each night at midnight</div>
+              </div>
+              <button onclick="triggerManualRollover()" class="px-4 py-2 rounded-xl btn-glow text-xs font-semibold">End Day & Rollover</button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+              <div class="rounded-2xl bg-slate-950/65 border border-white/[0.07] p-4">
+                <div class="text-[11px] font-mono text-slate-400">DRY DAYS</div>
+                <div class="font-display font-extrabold text-4xl text-white mt-1">${dryDays}<span class="text-base text-slate-500">/${recent7.length || 7}</span></div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/65 border border-white/[0.07] p-4">
+                <div class="text-[11px] font-mono text-slate-400">WORKOUTS HIT</div>
+                <div class="font-display font-extrabold text-4xl text-accent mt-1">${workoutsHit}<span class="text-base text-slate-500">/${recent7.length || 7}</span></div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/65 border border-white/[0.07] p-4">
+                <div class="text-[11px] font-mono text-slate-400">NET CALORIES (7D)</div>
+                <div class="font-display font-extrabold text-4xl ${netCals7 >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">${netCals7 >= 0 ? '+' : ''}${netCals7.toLocaleString()}</div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/65 border border-white/[0.07] p-4">
+                <div class="text-[11px] font-mono text-slate-400">AVG PROTEIN</div>
+                <div class="font-display font-extrabold text-4xl text-white mt-1">${avgProt}<span class="text-base text-slate-500">g</span></div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead class="text-slate-500 border-b border-white/[0.08]">
+                  <tr>
+                    <th class="py-2 pr-3">Date</th>
+                    <th class="py-2 px-3">Dry</th>
+                    <th class="py-2 px-3">Burned</th>
+                    <th class="py-2 px-3">Drank</th>
+                    <th class="py-2 px-3">Protein</th>
+                    <th class="py-2 px-3">Water</th>
+                    <th class="py-2 pl-3">Sleep</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.05]">
+                  ${recent7.length ? recent7.slice().reverse().map(d => `
+                    <tr>
+                      <td class="py-2.5 pr-3 text-slate-200">${escapeHtml(d.date)}</td>
+                      <td class="py-2.5 px-3">${d.dry ? '<span class="text-emerald-400">✓ Dry</span>' : '<span class="text-rose-400">Drank</span>'}</td>
+                      <td class="py-2.5 px-3 text-accent">${d.burnedCals || 0}</td>
+                      <td class="py-2.5 px-3 text-rose-300">${d.drinkCals || 0}</td>
+                      <td class="py-2.5 px-3 text-slate-200">${d.protein || 0}g</td>
+                      <td class="py-2.5 px-3 text-slate-200">${d.water || 0}</td>
+                      <td class="py-2.5 pl-3 text-slate-400">${d.sleep || 0}h</td>
+                    </tr>
+                  `).join('') : `
+                    <tr><td colspan="7" class="py-4 text-center text-slate-500">No archived days yet.</td></tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- WEEKLY FOCUS PLAN -->
+          <section class="bento-card p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <span class="card-label">📅 Weekly Focus Plan</span>
+              <span class="text-xs font-mono text-slate-500">Tap any day to edit</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+              ${days.map(day => `
+                <button onclick="editWeekDay('${day}')" class="rounded-2xl bg-slate-950/65 hover:bg-blue-500/10 border border-white/[0.08] hover:border-blue-400/40 p-3.5 text-left transition flex flex-col justify-between min-h-[108px]">
+                  <span class="text-xs font-mono font-bold text-accent uppercase">${day}</span>
+                  <p class="text-xs text-slate-200 mt-2 leading-relaxed">${escapeHtml(state.weekPlan[day] || 'Tap to plan...')}</p>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       VIEW 3: WORKOUTS (ANATOMICAL HEAT MAP, WEIGHT CHART & PRs)
+    ===================================================================== */
+    function getHeatStyle(count, maxCount, isSelected) {
+      if (isSelected) {
+        return {
+          fill: 'rgba(125, 211, 252, 0.88)',
+          stroke: '#e0f2fe',
+          strokeWidth: '1.35',
+          glow: 'filter="url(#musclePeakGlow)"'
+        };
+      }
+      if (!count) {
+        return {
+          fill: 'rgba(30, 41, 59, 0.44)',
+          stroke: 'rgba(148, 163, 184, 0.16)',
+          strokeWidth: '0.7',
+          glow: ''
+        };
+      }
+      const ratio = Math.min(1, count / Math.max(1, maxCount));
+      if (ratio >= 0.75) {
+        return {
+          fill: 'rgba(96, 165, 250, 0.86)',
+          stroke: 'rgba(191, 219, 254, 0.8)',
+          strokeWidth: '1.05',
+          glow: 'filter="url(#musclePeakGlow)"'
+        };
+      }
+      if (ratio >= 0.4) {
+        return {
+          fill: 'rgba(59, 130, 246, 0.66)',
+          stroke: 'rgba(147, 197, 253, 0.58)',
+          strokeWidth: '0.9',
+          glow: 'filter="url(#muscleSoftGlow)"'
+        };
+      }
+      return {
+        fill: 'rgba(37, 99, 235, 0.42)',
+        stroke: 'rgba(96, 165, 250, 0.42)',
+        strokeWidth: '0.8',
+        glow: ''
+      };
+    }
+
+    function renderWeightChart() {
+      const sorted = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date));
+      if (sorted.length < 2) {
+        return `<div class="h-32 rounded-2xl bg-slate-950/50 border border-white/[0.06] flex items-center justify-center text-xs font-mono text-slate-500 my-2">Log at least 2 weigh-ins to see your trend curve</div>`;
+      }
+      const weights = sorted.map(w => w.weight);
+      const minW = Math.min(...weights, state.weightGoal) - 1;
+      const maxW = Math.max(...weights, state.weightGoal) + 1;
+      const range = Math.max(1, maxW - minW);
+
+      const W = 360, H = 120, padX = 16, padY = 14;
+      const pts = sorted.map((item, i) => {
+        const x = padX + (i / (sorted.length - 1)) * (W - padX * 2);
+        const y = padY + ((maxW - item.weight) / range) * (H - padY * 2);
+        return { x, y, item };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${H - padY} L ${pts[0].x.toFixed(1)} ${H - padY} Z`;
+      const goalY = padY + ((maxW - state.weightGoal) / range) * (H - padY * 2);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 my-2 overflow-visible">
+          <defs>
+            <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-bright)" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${goalY.toFixed(1)}" x2="${W - padX}" y2="${goalY.toFixed(1)}"
+            stroke="rgba(52,211,153,0.45)" stroke-dasharray="4 4" stroke-width="1.2" />
+          <path d="${areaPath}" fill="url(#weightAreaGrad)" />
+          <path d="${linePath}" fill="none" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ring-glow" />
+          ${pts.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#ffffff" stroke="var(--accent)" stroke-width="2">
+              <title>${p.item.date}: ${p.item.weight} ${state.weightUnit}</title>
+            </circle>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function renderWorkouts() {
+      const totalBurned = getTotalBurnedCalories();
+      const totalDrank = getAllTimeDrinkCalories();
+      const net = totalBurned - totalDrank;
+      const counts = getBodyPartCounts();
+      const maxCount = Math.max(1, ...Object.values(counts));
+
+      const sortedWeights = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date));
+      const currWeight = sortedWeights.length ? sortedWeights[sortedWeights.length - 1].weight : '—';
+      const weightDelta = sortedWeights.length >= 2
+        ? (sortedWeights[sortedWeights.length - 1].weight - sortedWeights[0].weight).toFixed(1)
+        : null;
+      const toGoal = sortedWeights.length
+        ? (sortedWeights[sortedWeights.length - 1].weight - state.weightGoal).toFixed(1)
+        : null;
+
+      const z = (part) => {
+        const sel = state.selectedBodyParts.includes(part);
+        const s = getHeatStyle(counts[part], maxCount, sel);
+        return `fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.strokeWidth}" stroke-linejoin="round" ${s.glow}`;
+      };
+
+      return `
+        <div class="view-enter space-y-4">
+          <!-- TOP KPI ROW -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <section class="bento-card bento-hero p-5">
+              <div class="flex items-center justify-between">
+                <span class="card-label text-blue-200">🔥 Workout Streak</span>
+                <div class="flex gap-1">
+                  <button onclick="adjustWorkoutStreak(-1)" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-xs">−</button>
+                  <button onclick="adjustWorkoutStreak(1)" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-xs">+</button>
+                </div>
+              </div>
+              <div class="font-display font-extrabold text-5xl text-white mt-2">${state.workoutStreak}<span class="text-xl text-blue-200 font-normal ml-1">days</span></div>
+            </section>
+
+            <section class="bento-card p-5">
+              <span class="card-label">⚡ Total Burned</span>
+              <div class="font-display font-extrabold text-4xl sm:text-5xl text-accent mt-2">${totalBurned.toLocaleString()}</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">${state.workouts.length} workouts logged</div>
+            </section>
+
+            <section class="bento-card p-5">
+              <span class="card-label">🥃 Alcohol Drank</span>
+              <div class="font-display font-extrabold text-4xl sm:text-5xl text-rose-300 mt-2">${totalDrank.toLocaleString()}</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">${state.dryStreak}d dry streak</div>
+            </section>
+
+            <section class="bento-card p-5">
+              <span class="card-label">⚖ Net Burn vs Drink</span>
+              <div class="font-display font-extrabold text-4xl sm:text-5xl ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-2">${net >= 0 ? '+' : ''}${net.toLocaleString()}</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">kcal balance</div>
+            </section>
+          </div>
+
+          <!-- HEAT MAP + LOG WORKOUT -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- INTERACTIVE ANATOMICAL BODY PART HEAT MAP -->
+            <section class="lg:col-span-7 bento-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="card-label">🧬 Anatomical Muscle Heat Map</span>
+                  <div class="text-xs text-slate-400 mt-0.5">Tap any muscle group to target it for your next logged workout.</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-[11px] font-mono text-blue-200">
+                  Cardio: ${counts.Cardio || 0}×
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 sm:gap-5 items-center justify-items-center py-2">
+                <!-- REALISTIC ANTERIOR (FRONT) VIEW -->
+                <div class="flex flex-col items-center w-full">
+                  <span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1.5">Anterior · Front</span>
+                  <svg viewBox="0 0 220 460" class="w-44 sm:w-52 h-auto overflow-visible" aria-label="Anterior anatomical muscle heat map">
+                    <defs>
+                      <linearGradient id="bodyShellGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#0b1222" />
+                        <stop offset="50%" stop-color="#131e36" />
+                        <stop offset="100%" stop-color="#0b1222" />
+                      </linearGradient>
+                      <filter id="muscleSoftGlow" x="-25%" y="-25%" width="150%" height="150%">
+                        <feGaussianBlur stdDeviation="2.2" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                      <filter id="musclePeakGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="3.4" result="blur" />
+                        <feMerge>
+                          <feMergeNode in="blur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+
+                    <!-- Sculpted Anatomical Base Silhouette (Front) -->
+                    <g fill="url(#bodyShellGrad)" stroke="rgba(148,163,184,0.2)" stroke-width="1" stroke-linejoin="round">
+                      <!-- Head & Jawline -->
+                      <path d="M110 14 C121 14 127 22 126 33 C125 42 120 50 115 54 C112 56 108 56 105 54 C100 50 95 42 94 33 C93 22 99 14 110 14 Z" />
+                      <!-- Full Athletic Body Contour -->
+                      <path d="M100 52 L120 52 L124 67 L145 73 C158 76 166 86 166 102 L168 124 L175 162 L183 204 L186 232 C189 240 190 250 185 256 C181 260 176 254 175 245 L173 232 L162 194 L154 156 L149 124 L144 162 L140 184 C144 198 147 216 146 234 L143 288 L139 324 C143 344 143 372 135 404 L134 422 C139 428 145 434 144 440 C142 444 128 444 124 439 L123 422 L119 392 C116 368 117 344 120 324 L116 284 L111 238 L109 238 L104 284 L100 324 C103 344 104 368 101 392 L97 422 L96 439 C92 444 78 444 76 440 C75 434 81 428 86 422 L85 404 C77 372 77 344 81 324 L77 288 L74 234 C73 216 76 198 80 184 L76 162 L71 124 L66 156 L58 194 L47 232 L45 245 C44 254 39 260 35 256 C30 250 31 240 34 232 L37 204 L45 162 L52 124 L54 102 C54 86 62 76 75 73 L96 67 Z" />
+                    </g>
+
+                    <!-- Subtle Skeletal Landmarks (Clavicles, Sternum, Kneecaps) -->
+                    <g fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="0.9" stroke-linecap="round">
+                      <path d="M104 75 Q90 73 75 78" />
+                      <path d="M116 75 Q130 73 145 78" />
+                      <path d="M103 55 L108 74 M117 55 L112 74" />
+                      <ellipse cx="90" cy="326" rx="5.5" ry="6.5" />
+                      <ellipse cx="130" cy="326" rx="5.5" ry="6.5" />
+                    </g>
+
+                    <!-- SHOULDERS (Upper Traps + Anterior/Lateral Deltoids) -->
+                    <g onclick="toggleBodyPart('Shoulders')" class="muscle-zone" ${z('Shoulders')}>
+                      <title>Shoulders (${Math.round(counts.Shoulders || 0)}×)</title>
+                      <!-- Upper Trapezius -->
+                      <path d="M100 58 C92 66 83 71 75 74 L95 74 C98 69 100 64 100 58 Z" />
+                      <path d="M120 58 C128 66 137 71 145 74 L125 74 C122 69 120 64 120 58 Z" />
+                      <!-- Anterior & Lateral Deltoids -->
+                      <path d="M75 76 C62 78 54 88 54 103 C55 110 58 114 62 115 C67 109 72 99 75 88 Z" />
+                      <path d="M145 76 C158 78 166 88 166 103 C165 110 162 114 158 115 C153 109 148 99 145 88 Z" />
+                    </g>
+
+                    <!-- CHEST (Pectoralis Major - Clavicular & Sternocostal Heads) -->
+                    <g onclick="toggleBodyPart('Chest')" class="muscle-zone" ${z('Chest')}>
+                      <title>Chest (${Math.round(counts.Chest || 0)}×)</title>
+                      <path d="M108 79 C96 77 83 78 76 85 C74 96 75 109 84 115 C93 119 104 117 108 110 Z" />
+                      <path d="M112 79 C124 77 137 78 144 85 C146 96 145 109 136 115 C127 119 116 117 112 110 Z" />
+                      <!-- Subtle Pectoral Fiber Separation -->
+                      <path d="M107 90 Q91 90 77 96" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.65" />
+                      <path d="M113 90 Q129 90 143 96" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.65" />
+                    </g>
+
+                    <!-- ARMS (Biceps Brachii, Brachialis & Forearm Flexors) -->
+                    <g onclick="toggleBodyPart('Arms')" class="muscle-zone" ${z('Arms')}>
+                      <title>Arms (${Math.round(counts.Arms || 0)}×)</title>
+                      <!-- Left Bicep & Brachialis -->
+                      <path d="M62 116 C56 128 53 145 55 160 C60 161 66 155 69 141 C71 129 70 116 67 109 Z" />
+                      <!-- Left Forearm (Brachioradialis + Flexors) -->
+                      <path d="M53 164 C44 178 40 198 37 224 L46 226 C52 206 58 188 61 166 Z" />
+                      <!-- Right Bicep & Brachialis -->
+                      <path d="M158 116 C164 128 167 145 165 160 C160 161 154 155 151 141 C149 129 150 116 153 109 Z" />
+                      <!-- Right Forearm -->
+                      <path d="M167 164 C176 178 180 198 183 224 L174 226 C168 206 162 188 159 166 Z" />
+                    </g>
+
+                    <!-- CORE (Rectus Abdominis, Obliques & Serratus Anterior) -->
+                    <g onclick="toggleBodyPart('Core')" class="muscle-zone" ${z('Core')}>
+                      <title>Core (${Math.round(counts.Core || 0)}×)</title>
+                      <!-- External Obliques & Serratus Contour -->
+                      <path d="M77 119 C76 138 78 162 81 184 C83 195 87 204 93 210 L93 176 C92 156 91 136 92 121 Z" />
+                      <path d="M143 119 C144 138 142 162 139 184 C137 195 133 204 127 210 L127 176 C128 156 129 136 128 121 Z" />
+                      <!-- Sculpted Rectus Abdominis (Anatomical Tapered Segments) -->
+                      <path d="M95 121 C100 119 105 119 108 122 L108 139 C103 141 98 140 94 137 Z" />
+                      <path d="M125 121 C120 119 115 119 112 122 L112 139 C117 141 122 140 126 137 Z" />
+                      <path d="M94 142 C99 144 104 144 108 142 L108 160 C103 162 98 161 94 158 Z" />
+                      <path d="M126 142 C121 144 116 144 112 142 L112 160 C117 162 122 161 126 158 Z" />
+                      <path d="M94 163 C99 165 104 165 108 163 L108 182 C103 184 99 183 95 180 Z" />
+                      <path d="M126 163 C121 165 116 165 112 163 L112 182 C117 184 121 183 125 180 Z" />
+                      <path d="M96 185 C101 187 105 187 108 185 L108 218 C102 212 98 202 96 185 Z" />
+                      <path d="M124 185 C119 187 115 187 112 185 L112 218 C118 212 122 202 124 185 Z" />
+                    </g>
+
+                    <!-- LEGS (Quads: Vastus Lateralis, Rectus Femoris, VMO + Adductors + Shins) -->
+                    <g onclick="toggleBodyPart('Legs')" class="muscle-zone" ${z('Legs')}>
+                      <title>Legs (${Math.round(counts.Legs || 0)}×)</title>
+                      <!-- Left Vastus Lateralis (Outer Quad Sweep) -->
+                      <path d="M77 214 C71 242 73 278 80 314 L85 312 C82 280 82 246 86 218 Z" />
+                      <!-- Left Rectus Femoris (Central Quad) -->
+                      <path d="M88 220 C84 250 84 282 87 314 L94 313 C96 282 97 252 96 226 Z" />
+                      <!-- Left Vastus Medialis (VMO Teardrop) & Adductor -->
+                      <path d="M107 238 C102 254 99 274 97 294 C96 303 97 311 101 314 C105 304 106 286 107 268 Z" />
+                      <!-- Right Vastus Lateralis -->
+                      <path d="M143 214 C149 242 147 278 140 314 L135 312 C138 280 138 246 134 218 Z" />
+                      <!-- Right Rectus Femoris -->
+                      <path d="M132 220 C136 250 136 282 133 314 L126 313 C124 282 123 252 124 226 Z" />
+                      <!-- Right Vastus Medialis (VMO) & Adductor -->
+                      <path d="M113 238 C118 254 121 274 123 294 C124 303 123 311 119 314 C115 304 114 286 113 268 Z" />
+                      <!-- Lower Legs (Tibialis Anterior & Medial Gastrocnemius) -->
+                      <path d="M82 338 C78 360 80 388 86 414 L94 414 C99 390 101 362 98 338 Z" />
+                      <path d="M138 338 C142 360 140 388 134 414 L126 414 C121 390 119 362 122 338 Z" />
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- REALISTIC POSTERIOR (BACK) VIEW -->
+                <div class="flex flex-col items-center w-full">
+                  <span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1.5">Posterior · Back</span>
+                  <svg viewBox="0 0 220 460" class="w-44 sm:w-52 h-auto overflow-visible" aria-label="Posterior anatomical muscle heat map">
+                    <!-- Sculpted Anatomical Base Silhouette (Back) -->
+                    <g fill="url(#bodyShellGrad)" stroke="rgba(148,163,184,0.2)" stroke-width="1" stroke-linejoin="round">
+                      <path d="M110 14 C121 14 127 22 126 33 C125 42 120 50 115 54 C112 56 108 56 105 54 C100 50 95 42 94 33 C93 22 99 14 110 14 Z" />
+                      <path d="M100 52 L120 52 L124 67 L145 73 C158 76 166 86 166 102 L168 124 L175 162 L183 204 L186 232 C189 240 190 250 185 256 C181 260 176 254 175 245 L173 232 L162 194 L154 156 L149 124 L144 162 L140 184 C144 198 147 216 146 234 L143 288 L139 324 C143 344 143 372 135 404 L134 422 C139 428 145 434 144 440 C142 444 128 444 124 439 L123 422 L119 392 C116 368 117 344 120 324 L116 284 L111 238 L109 238 L104 284 L100 324 C103 344 104 368 101 392 L97 422 L96 439 C92 444 78 444 76 440 C75 434 81 428 86 422 L85 404 C77 372 77 344 81 324 L77 288 L74 234 C73 216 76 198 80 184 L76 162 L71 124 L66 156 L58 194 L47 232 L45 245 C44 254 39 260 35 256 C30 250 31 240 34 232 L37 204 L45 162 L52 124 L54 102 C54 86 62 76 75 73 L96 67 Z" />
+                    </g>
+
+                    <!-- Spine & Achilles Tendon Lines -->
+                    <g fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="0.9" stroke-linecap="round">
+                      <path d="M110 58 L110 194" />
+                      <path d="M89 392 L89 422 M131 392 L131 422" />
+                    </g>
+
+                    <!-- SHOULDERS (Posterior Deltoids) -->
+                    <g onclick="toggleBodyPart('Shoulders')" class="muscle-zone" ${z('Shoulders')}>
+                      <title>Shoulders (${Math.round(counts.Shoulders || 0)}×)</title>
+                      <path d="M75 76 C62 78 54 88 54 103 C55 110 59 114 63 114 C69 107 74 96 77 84 Z" />
+                      <path d="M145 76 C158 78 166 88 166 103 C165 110 161 114 157 114 C151 107 146 96 143 84 Z" />
+                    </g>
+
+                    <!-- BACK (Trapezius Diamond, Infraspinatus, Latissimus Dorsi, Erector Spinae) -->
+                    <g onclick="toggleBodyPart('Back')" class="muscle-zone" ${z('Back')}>
+                      <title>Back (${Math.round(counts.Back || 0)}×)</title>
+                      <!-- Trapezius (Upper, Mid, Lower Diamond) -->
+                      <path d="M101 56 L119 56 L142 75 L125 99 L110 144 L95 99 L78 75 Z" />
+                      <!-- Infraspinatus / Teres Major -->
+                      <path d="M78 86 L94 98 L88 114 L74 104 Z" />
+                      <path d="M142 86 L126 98 L132 114 L146 104 Z" />
+                      <!-- Latissimus Dorsi (V-Taper Sweep) -->
+                      <path d="M74 106 C71 128 75 152 83 174 L97 166 L104 138 L92 114 Z" />
+                      <path d="M146 106 C149 128 145 152 137 174 L123 166 L116 138 L128 114 Z" />
+                      <!-- Erector Spinae Columns -->
+                      <path d="M98 144 L108 147 L108 194 L92 188 Z" />
+                      <path d="M122 144 L112 147 L112 194 L128 188 Z" />
+                    </g>
+
+                    <!-- ARMS (Triceps Horseshoe & Forearm Extensors) -->
+                    <g onclick="toggleBodyPart('Arms')" class="muscle-zone" ${z('Arms')}>
+                      <title>Arms (${Math.round(counts.Arms || 0)}×)</title>
+                      <!-- Left Triceps (Lateral & Long Head) -->
+                      <path d="M62 115 C55 128 53 145 55 160 L61 154 C61 141 64 128 66 116 Z" />
+                      <path d="M68 111 C65 127 63 143 62 158 C67 156 71 144 72 126 Z" />
+                      <!-- Left Forearm Extensors -->
+                      <path d="M53 164 C44 178 40 198 37 224 L46 226 C52 206 58 188 61 166 Z" />
+                      <!-- Right Triceps -->
+                      <path d="M158 115 C165 128 167 145 165 160 L159 154 C159 141 156 128 154 116 Z" />
+                      <path d="M152 111 C155 127 157 143 158 158 C153 156 149 144 148 126 Z" />
+                      <!-- Right Forearm Extensors -->
+                      <path d="M167 164 C176 178 180 198 183 224 L174 226 C168 206 162 188 159 166 Z" />
+                    </g>
+
+                    <!-- LEGS (Glutes, Hamstrings, Two-Headed Gastrocnemius & Soleus) -->
+                    <g onclick="toggleBodyPart('Legs')" class="muscle-zone" ${z('Legs')}>
+                      <title>Legs (${Math.round(counts.Legs || 0)}×)</title>
+                      <!-- Gluteus Medius & Maximus -->
+                      <path d="M82 192 C75 204 73 222 77 238 C87 246 101 245 108 236 L108 196 Z" />
+                      <path d="M138 192 C145 204 147 222 143 238 C133 246 119 245 112 236 L112 196 Z" />
+                      <!-- Left Hamstrings (Biceps Femoris & Semitendinosus) -->
+                      <path d="M78 242 C75 268 77 296 83 318 L90 315 C89 292 89 266 91 246 Z" />
+                      <path d="M93 247 C92 272 93 296 95 316 L102 314 C104 290 105 266 105 245 Z" />
+                      <!-- Right Hamstrings -->
+                      <path d="M142 242 C145 268 143 296 137 318 L130 315 C131 292 131 266 129 246 Z" />
+                      <path d="M127 247 C128 272 127 296 125 316 L118 314 C116 290 115 266 115 245 Z" />
+                      <!-- Left Calf (Lateral & Medial Gastrocnemius + Soleus) -->
+                      <path d="M82 334 C76 350 77 368 84 384 L89 378 C89 362 88 346 87 334 Z" />
+                      <path d="M97 334 C102 350 101 368 94 384 L90 378 C90 362 91 346 92 334 Z" />
+                      <!-- Right Calf -->
+                      <path d="M138 334 C144 350 143 368 136 384 L131 378 C131 362 132 346 133 334 Z" />
+                      <path d="M123 334 C118 350 119 368 126 384 L130 378 C130 362 129 346 128 334 Z" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Thermal Intensity Scale -->
+              <div class="flex items-center justify-between gap-3 px-2 pt-2 pb-1 text-[10px] font-mono text-slate-400">
+                <span>RESTED</span>
+                <div class="flex-1 h-1.5 rounded-full bg-gradient-to-r from-slate-800 via-blue-600 to-sky-300 opacity-85"></div>
+                <span class="text-sky-300">PEAK / TARGETED</span>
+              </div>
+
+              <!-- Body part counts strip -->
+              <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-white/[0.06]">
+                ${BODY_PARTS.map(part => `
+                  <button onclick="toggleBodyPart('${part}')"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-mono border transition ${
+                      state.selectedBodyParts.includes(part)
+                        ? 'bg-blue-500/25 border-blue-400 text-white'
+                        : 'bg-white/[0.04] border-white/[0.08] text-slate-300 hover:border-blue-400/40'
+                    }">
+                    ${part} · ${Math.round(counts[part] || 0)}
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- LOG WORKOUT FORM -->
+            <section class="lg:col-span-5 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <span class="card-label">🏋️ Log Workout</span>
+                <form onsubmit="handleAddWorkout(event)" class="space-y-3.5 mt-4">
+                  <div>
+                    <label class="text-xs font-mono text-slate-400 block mb-1">Workout Name</label>
+                    <input id="wo-name" type="text" required placeholder="e.g., Upper Push / 5K Run"
+                      class="w-full rounded-xl bg-slate-950/75 border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+                  </div>
+
+                  <div>
+                    <label class="text-xs font-mono text-slate-400 block mb-1.5">Body Parts Targeted</label>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${BODY_PARTS.map(part => {
+                        const active = state.selectedBodyParts.includes(part);
+                        return `
+                          <button type="button" onclick="toggleBodyPart('${part}')"
+                            class="px-2.5 py-1 rounded-xl text-xs font-mono border transition ${
+                              active ? 'btn-glow border-blue-300 text-white' : 'bg-white/[0.04] border-white/[0.08] text-slate-300 hover:bg-white/[0.08]'
+                            }">
+                            ${part}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="text-xs font-mono text-slate-400 block mb-1">Calories Burned</label>
+                      <input id="wo-cals" type="number" min="10" max="3000" value="450" required
+                        class="w-full rounded-xl bg-slate-950/75 border border-white/[0.1] px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-400" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-mono text-slate-400 block mb-1">Duration (min)</label>
+                      <input id="wo-dur" type="number" min="5" max="300" value="50" required
+                        class="w-full rounded-xl bg-slate-950/75 border border-white/[0.1] px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-blue-400" />
+                    </div>
+                  </div>
+
+                  <button type="submit" class="w-full py-2.5 rounded-xl btn-glow text-sm font-semibold">Log Workout</button>
+                </form>
+              </div>
+            </section>
+          </div>
+
+          <!-- BODY WEIGHT TRACKER + STRENGTH PRs -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- BODY WEIGHT TRACKER -->
+            <section class="lg:col-span-6 bento-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="card-label">⚖ Body Weight</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleWeightUnit()" class="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[11px] font-mono text-slate-200">${state.weightUnit}</button>
+                  <button onclick="editWeightGoalModal()" class="text-[11px] font-mono text-accent hover:underline">Goal: ${state.weightGoal} ${state.weightUnit}</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-baseline gap-4 mb-2">
+                <div class="font-display font-extrabold text-5xl text-white">
+                  ${currWeight}<span class="text-lg text-slate-400 font-normal ml-1">${state.weightUnit}</span>
+                </div>
+                ${weightDelta !== null ? `
+                  <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/[0.06] ${Number(weightDelta) <= 0 ? 'text-emerald-400' : 'text-blue-300'}">
+                    ${Number(weightDelta) > 0 ? '+' : ''}${weightDelta} ${state.weightUnit} total
+                  </span>
+                ` : ''}
+                ${toGoal !== null ? `
+                  <span class="text-xs font-mono text-slate-400">${Math.abs(toGoal)} ${state.weightUnit} to goal</span>
+                ` : ''}
+              </div>
+
+              ${renderWeightChart()}
+
+              <form onsubmit="handleLogWeight(event)" class="flex gap-2 mt-3">
+                <input id="weight-input" type="number" step="0.1" required placeholder="Today's weight (${state.weightUnit})"
+                  class="flex-1 rounded-xl bg-slate-950/75 border border-white/[0.1] px-3 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+                <button type="submit" class="px-4 py-2 rounded-xl btn-glow text-xs font-semibold">Log</button>
+              </form>
+
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${sortedWeights.slice(-6).reverse().map(wl => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] text-[11px] font-mono text-slate-300">
+                    ${wl.date.slice(5)} · <strong class="text-white">${wl.weight}</strong>
+                    <button onclick="deleteWeightLog('${wl.id}')" class="text-slate-500 hover:text-rose-400">✕</button>
+                  </span>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- STRENGTH & FITNESS PR BOARD -->
+            <section class="lg:col-span-6 bento-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="card-label">🏆 Strength & Fitness PRs</span>
+                  <button onclick="openAddPrModal()" class="text-xs font-mono text-accent hover:underline">+ Add PR</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${state.prs.map(pr => {
+                    const diff = pr.value - pr.startValue;
+                    const improved = pr.lowerIsBetter ? diff < 0 : diff > 0;
+                    const diffText = diff === 0 ? 'Baseline' : `${diff > 0 ? '+' : ''}${Number(diff.toFixed(1))} ${pr.unit}`;
+                    return `
+                      <div class="rounded-2xl bg-slate-950/65 border border-white/[0.08] p-3.5 flex flex-col justify-between group">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(pr.name)}</span>
+                          <button onclick="deletePr('${pr.id}')" class="opacity-0 group-hover:opacity-100 text-[11px] text-slate-500 hover:text-rose-400">✕</button>
+                        </div>
+                        <div class="flex items-baseline justify-between mt-2">
+                          <div class="font-display font-extrabold text-3xl text-white">
+                            ${pr.value}<span class="text-xs text-slate-400 font-mono font-normal ml-1">${escapeHtml(pr.unit)}</span>
+                          </div>
+                          <span class="text-[11px] font-mono ${improved ? 'text-emerald-400' : 'text-slate-400'}">${diffText}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-2 pt-2 border-t border-white/[0.05]">
+                          <span class="text-[10px] font-mono text-slate-500">${escapeHtml(pr.date)}</span>
+                          <button onclick="openUpdatePrModal('${pr.id}')" class="text-[11px] font-mono text-accent hover:underline">Log PR</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RECENT WORKOUTS LOG -->
+          <section class="bento-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="card-label">📋 Recent Workouts</span>
+              <span class="text-xs font-mono text-slate-400">${state.workouts.length} sessions</span>
+            </div>
+            <div class="space-y-2">
+              ${state.workouts.map(w => `
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-950/55 border border-white/[0.06] px-4 py-3">
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white">${escapeHtml(w.name)}</div>
+                    <div class="flex flex-wrap gap-1.5 mt-1">
+                      ${(w.parts || []).map(p => `<span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-200 text-[10px] font-mono">${escapeHtml(p)}</span>`).join('')}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs font-mono">
+                    <span class="text-accent font-semibold">${w.calories} kcal</span>
+                    <span class="text-slate-400">${w.duration}m</span>
+                    <span class="text-slate-500">${escapeHtml(w.date)}</span>
+                    <button onclick="deleteWorkout('${w.id}')" class="text-slate-500 hover:text-rose-400">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       VIEW 4: MONEY (INVESTED + HYSA)
+    ===================================================================== */
+    function renderMoney() {
+      const total = (Number(state.invested) || 0) + (Number(state.hysa) || 0);
+      const invShare = total > 0 ? Math.round((state.invested / total) * 100) : 50;
+      const hysaShare = 100 - invShare;
+      const invGoalPct = Math.min(100, Math.round((state.invested / Math.max(1, state.investedGoal)) * 100));
+      const hysaGoalPct = Math.min(100, Math.round((state.hysa / Math.max(1, state.hysaGoal)) * 100));
+      const annualInterest = Math.round((state.hysa * (Number(state.hysaApy) || 0)) / 100);
+      const monthlyInterest = Math.round(annualInterest / 12);
+
+      return `
+        <div class="view-enter space-y-4">
+          <section class="bento-card bento-hero p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span class="card-label text-blue-200">💎 Total Tracked Wealth</span>
+                <div class="font-display font-extrabold text-5xl sm:text-6xl text-white mt-1">${formatMoney(total)}</div>
+                <div class="text-xs font-mono text-blue-100/75 mt-1">
+                  Invested ${invShare}% · HYSA ${hysaShare}% · Est. HYSA Interest ${formatMoney(annualInterest)}/yr
+                </div>
+              </div>
+              <button onclick="editMoneySettingsModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-mono text-white">
+                Edit Goals & APY
+              </button>
+            </div>
+            <div class="h-3 rounded-full bg-slate-950/60 overflow-hidden flex mt-5">
+              <div class="h-full btn-glow" style="width:${invShare}%"></div>
+              <div class="h-full bg-cyan-400/80" style="width:${hysaShare}%"></div>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section class="bento-card p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="card-label">📈 Invested</span>
+                <span class="text-xs font-mono text-accent">${invGoalPct}% of goal</span>
+              </div>
+              <div class="font-display font-extrabold text-5xl text-white">${formatMoney(state.invested)}</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">Goal: ${formatMoney(state.investedGoal)} · Pace: ${formatMoney(state.monthlyInvestRate)}/mo</div>
+              <div class="h-2 rounded-full bg-white/[0.08] overflow-hidden mt-3">
+                <div class="h-full rounded-full btn-glow" style="width:${invGoalPct}%"></div>
+              </div>
+            </section>
+
+            <section class="bento-card p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="card-label">🏦 HYSA Savings</span>
+                <span class="text-xs font-mono text-cyan-300">${state.hysaApy}% APY</span>
+              </div>
+              <div class="font-display font-extrabold text-5xl text-white">${formatMoney(state.hysa)}</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">Goal: ${formatMoney(state.hysaGoal)} · +${formatMoney(monthlyInterest)}/mo interest</div>
+              <div class="h-2 rounded-full bg-white/[0.08] overflow-hidden mt-3">
+                <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style="width:${hysaGoalPct}%"></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <section class="lg:col-span-5 bento-card p-5">
+              <span class="card-label">➕ Log Deposit / Adjustment</span>
+              <form onsubmit="handleAddMoneyEntry(event)" class="space-y-3 mt-4">
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="money-account" class="rounded-xl bg-slate-950/80 border border-white/[0.1] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400">
+                    <option value="invested">Invested</option>
+                    <option value="hysa">HYSA</option>
+                  </select>
+                  <input id="money-amount" type="number" step="1" required placeholder="Amount ($)"
+                    class="rounded-xl bg-slate-950/80 border border-white/[0.1] px-3 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+                </div>
+                <input id="money-note" type="text" placeholder="Note (e.g., Payday S&P 500 deposit)"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+                <button type="submit" class="w-full py-2.5 rounded-xl btn-glow text-sm font-semibold">Add Entry</button>
+              </form>
+            </section>
+
+            <section class="lg:col-span-7 bento-card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="card-label">📜 Deposit Ledger</span>
+                <span class="text-xs font-mono text-slate-400">${state.moneyLedger.length} entries</span>
+              </div>
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                ${state.moneyLedger.map(m => `
+                  <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-950/55 border border-white/[0.06] px-3.5 py-2.5 text-xs">
+                    <div class="min-w-0">
+                      <span class="px-2 py-0.5 rounded-full font-mono text-[10px] mr-2 ${m.account === 'invested' ? 'bg-blue-500/20 text-blue-200' : 'bg-cyan-500/20 text-cyan-200'}">
+                        ${m.account === 'invested' ? 'INVESTED' : 'HYSA'}
+                      </span>
+                      <span class="text-slate-200">${escapeHtml(m.note || 'Transfer')}</span>
+                    </div>
+                    <div class="flex items-center gap-3 font-mono shrink-0">
+                      <span class="${m.amount >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${m.amount >= 0 ? '+' : ''}${formatMoney(m.amount)}</span>
+                      <span class="text-slate-500">${escapeHtml(m.date)}</span>
+                      <button onclick="deleteMoneyEntry('${m.id}')" class="text-slate-500 hover:text-rose-400">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       VIEW 5: 2027 VISION, PACE PROJECTIONS & MILESTONES
+    ===================================================================== */
+    function render2027() {
+      const proj = get2027Projections();
+      const doneMs = state.milestones2027.filter(m => m.done).length;
+      const msPct = state.milestones2027.length ? Math.round((doneMs / state.milestones2027.length) * 100) : 0;
+
+      return `
+        <div class="view-enter space-y-4">
+          <section class="bento-card bento-hero p-6 sm:p-8">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span class="card-label text-blue-200">◎ My Word for 2027</span>
+                <div class="font-display font-extrabold text-6xl sm:text-7xl text-white uppercase tracking-tight mt-1">${escapeHtml(state.word2027)}</div>
+                <p class="text-sm sm:text-base text-blue-100/80 mt-2">${escapeHtml(state.mantra2027)}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="edit2027WordModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white">Edit Word</button>
+                <button onclick="copy2027Prompt()" class="px-4 py-2 rounded-xl btn-glow text-xs font-semibold">📋 Copy 2027 Plan</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bento-card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="card-label">🚀 2027 Pace Projections (Through Dec 31, 2027)</span>
+                <div class="text-xs text-slate-400 mt-0.5">Live forecasts powered by your actual Money, Workout & Weight logs (~${proj.monthsLeft} months remaining)</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-2xl bg-slate-950/65 border border-blue-400/20 p-4">
+                <div class="text-[11px] font-mono text-slate-400">PROJECTED 2027 WEALTH</div>
+                <div class="font-display font-extrabold text-4xl text-white mt-1">${formatMoney(proj.projTotalWealth)}</div>
+                <div class="text-xs font-mono text-blue-200/80 mt-1">Invested ${formatMoney(proj.projInv)} · HYSA ${formatMoney(proj.projHysa)}</div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/65 border border-blue-400/20 p-4">
+                <div class="text-[11px] font-mono text-slate-400">PROJECTED WORKOUTS</div>
+                <div class="font-display font-extrabold text-4xl text-accent mt-1">${proj.projWorkouts.toLocaleString()}</div>
+                <div class="text-xs font-mono text-slate-400 mt-1">~${proj.projCalories.toLocaleString()} total kcal burned</div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/65 border border-blue-400/20 p-4">
+                <div class="text-[11px] font-mono text-slate-400">EST. GOAL WEIGHT DATE</div>
+                <div class="font-display font-extrabold text-3xl text-emerald-400 mt-1.5">${escapeHtml(proj.goalDateText)}</div>
+                <div class="text-xs font-mono text-slate-400 mt-1">Target: ${state.weightGoal} ${state.weightUnit}</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bento-card p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="card-label">🎯 2027 Milestones</span>
+              <span class="text-xs font-mono text-accent">${doneMs}/${state.milestones2027.length} (${msPct}%)</span>
+            </div>
+            <div class="h-2 rounded-full bg-white/[0.08] overflow-hidden mb-4">
+              <div class="h-full rounded-full btn-glow transition-all duration-300" style="width:${msPct}%"></div>
+            </div>
+            <div class="space-y-2.5">
+              ${state.milestones2027.map(ms => `
+                <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-950/55 border border-white/[0.06] px-4 py-3 group">
+                  <button onclick="toggleMilestone('${ms.id}')" class="flex items-center gap-3 text-left flex-1">
+                    <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
+                      ms.done ? 'bg-blue-500 border-blue-400 text-white' : 'border-slate-600'
+                    }">
+                      ${ms.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </span>
+                    <span class="text-sm ${ms.done ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(ms.text)}</span>
+                  </button>
+                  <button onclick="deleteMilestone('${ms.id}')" class="opacity-0 group-hover:opacity-100 text-xs text-slate-500 hover:text-rose-400">✕</button>
+                </div>
+              `).join('')}
+            </div>
+            <form onsubmit="addMilestone(event)" class="flex gap-2 mt-4">
+              <input id="milestone-input" type="text" required placeholder="Add a 2027 milestone..."
+                class="flex-1 rounded-xl bg-slate-950/75 border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl btn-glow text-xs font-semibold">Add</button>
+            </form>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       VIEW 6: NOTES
+    ===================================================================== */
+    function renderNotes() {
+      return `
+        <div class="view-enter grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <section class="lg:col-span-5 bento-card p-5">
+            <span class="card-label">📝 New Note</span>
+            <form onsubmit="handleAddNote(event)" class="space-y-3 mt-4">
+              <input id="note-title" type="text" required placeholder="Note title..."
+                class="w-full rounded-xl bg-slate-950/75 border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+              <textarea id="note-body" rows="6" required placeholder="Write your thoughts, workout splits, or ideas..."
+                class="w-full rounded-xl bg-slate-950/75 border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 resize-none"></textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl btn-glow text-sm font-semibold">Save Note</button>
+            </form>
+          </section>
+
+          <section class="lg:col-span-7 space-y-3">
+            ${state.notes.map(n => `
+              <article class="bento-card p-5">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <h3 class="font-semibold text-base text-white">${escapeHtml(n.title)}</h3>
+                    <span class="text-[11px] font-mono text-slate-500">${escapeHtml(n.updated)}</span>
+                  </div>
+                  <button onclick="deleteNote('${n.id}')" class="text-xs text-slate-500 hover:text-rose-400">Delete</button>
+                </div>
+                <p class="text-sm text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body)}</p>
+              </article>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       VIEW 7: ME (SETTINGS, THEME, BACKUP & CLOUD SYNC)
+    ===================================================================== */
+    function renderMe() {
+      return `
+        <div class="view-enter space-y-4">
+          <section class="bento-card p-5 sm:p-6">
+            <span class="card-label">👤 Profile & Daily Targets</span>
+            <form onsubmit="handleSaveProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+              <div>
+                <label class="text-xs font-mono text-slate-400 block mb-1">Your Name</label>
+                <input id="me-name" type="text" value="${escapeHtml(state.userName)}"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-400" />
+              </div>
+              <div>
+                <label class="text-xs font-mono text-slate-400 block mb-1">Water Goal (glasses)</label>
+                <input id="me-water" type="number" min="1" max="20" value="${state.waterGoal}"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/[0.1] px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-blue-400" />
+              </div>
+              <div>
+                <label class="text-xs font-mono text-slate-400 block mb-1">Move Goal (min)</label>
+                <input id="me-move" type="number" min="5" max="240" value="${state.moveGoal}"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/[0.1] px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-blue-400" />
+              </div>
+              <div>
+                <label class="text-xs font-mono text-slate-400 block mb-1">Protein Goal (g)</label>
+                <input id="me-protein" type="number" min="30" max="400" value="${state.proteinGoal}"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/[0.1] px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-blue-400" />
+              </div>
+              <div>
+                <label class="text-xs font-mono text-slate-400 block mb-1">Reading Goal (pages)</label>
+                <input id="me-read" type="number" min="1" max="200" value="${state.readingGoal}"
+                  class="w-full rounded-xl bg-slate-950/80 border border-white/[0.1] px-3.5 py-2 text-sm font-mono text-white focus:outline-none focus:border-blue-400" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 rounded-xl btn-glow text-xs font-semibold">Save Targets</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="bento-card p-5 sm:p-6">
+            <span class="card-label">🎨 Blue Spectrum Theme</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              ${THEMES.map(t => `
+                <button onclick="setTheme('${t.id}')"
+                  class="rounded-2xl p-3.5 border text-left transition flex items-center gap-3 ${
+                    state.theme === t.id ? 'bg-blue-500/20 border-blue-400' : 'bg-slate-950/60 border-white/[0.08] hover:border-blue-400/40'
+                  }">
+                  <span class="w-6 h-6 rounded-full shrink-0 shadow-lg" style="background:${t.swatch}"></span>
+                  <span class="text-xs font-semibold text-white">${t.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="bento-card p-5 sm:p-6">
+            <span class="card-label">💾 Local Backup & Data</span>
+            <div class="flex flex-wrap gap-2.5 mt-4">
+              <button onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-mono text-slate-200">⬇ Export JSON</button>
+              <button onclick="openImportJsonModal()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-mono text-slate-200">⬆ Import JSON</button>
+              <button onclick="confirmResetApp()" class="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-xs font-mono text-rose-300 ml-auto">Reset Demo Data</button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       INTERACTIVE HANDLERS (ALL TABS)
+    ===================================================================== */
+    function appendBrainChip(text) {
+      const el = document.getElementById('brain-dump-input');
+      if (!el) return;
+      el.value = el.value.trim() ? `${el.value.trim()}\n${text}` : text;
+      el.focus();
+    }
+
+    function sortBrainDump() {
+      const el = document.getElementById('brain-dump-input');
+      if (!el || !el.value.trim()) {
+        showToast('Type a thought first');
+        return;
+      }
+      const lines = el.value.split('\n').map(l => l.trim()).filter(Boolean);
+      const timeRegex = /\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i;
+
+      lines.forEach(line => {
+        const match = line.match(timeRegex);
+        let timeStr = '';
+        let section = 'ANYTIME';
+        let title = line;
+        if (match) {
+          timeStr = match[1].toLowerCase().replace(/\s+/g, '');
+          title = line.replace(match[0], '').trim() || line;
+          const isPm = timeStr.includes('pm');
+          const hr = parseInt(timeStr, 10);
+          const hr24 = isPm && hr !== 12 ? hr + 12 : (!isPm && hr === 12 ? 0 : hr);
+          section = hr24 < 12 ? 'MORNING' : hr24 < 17 ? 'AFTERNOON' : 'EVENING';
+        }
+        state.plan.push({ id: uid(), time: timeStr, title, meta: '', section, done: false });
+      });
+
+      el.value = '';
+      saveState();
+      render();
+      showToast(`Sorted ${lines.length} item${lines.length > 1 ? 's' : ''} into Today's Plan`);
+    }
+
+    function toggleTop3(id) {
+      const item = state.top3.find(t => t.id === id);
+      if (item) { item.done = !item.done; saveState(); render(); }
+    }
+
+    function editTop3(id) {
+      const item = state.top3.find(t => t.id === id);
+      if (!item) return;
+      openModal('Edit Priority', `
+        <input id="modal-top3-input" type="text" value="${escapeHtml(item.text)}"
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+      `, () => {
+        const val = document.getElementById('modal-top3-input').value.trim();
+        if (val) { item.text = val; saveState(); render(); }
+        closeModal();
+      });
+    }
+
+    function togglePlanItem(id) {
+      const p = state.plan.find(x => x.id === id);
+      if (p) { p.done = !p.done; saveState(); render(); }
+    }
+
+    function deletePlanItem(id) {
+      state.plan = state.plan.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function addQuickPlan(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-plan-input');
+      const raw = input.value.trim();
+      if (!raw) return;
+      const match = raw.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i);
+      let timeStr = '', section = 'ANYTIME', title = raw;
+      if (match) {
+        timeStr = match[1].toLowerCase().replace(/\s+/g, '');
+        title = raw.replace(match[0], '').trim() || raw;
+        const isPm = timeStr.includes('pm');
+        const hr = parseInt(timeStr, 10);
+        const hr24 = isPm && hr !== 12 ? hr + 12 : (!isPm && hr === 12 ? 0 : hr);
+        section = hr24 < 12 ? 'MORNING' : hr24 < 17 ? 'AFTERNOON' : 'EVENING';
+      }
+      state.plan.push({ id: uid(), time: timeStr, title, meta: '', section, done: false });
+      input.value = '';
+      saveState();
+      render();
+    }
+
+    function adjustWater(delta) {
+      state.water = Math.max(0, Math.min(20, (Number(state.water) || 0) + delta));
+      saveState();
+      render();
+    }
+
+    function adjustSleep(delta) {
+      const lastIdx = state.sleepHistory.length - 1;
+      const next = Math.max(0, Math.min(14, Number(((state.sleepHistory[lastIdx] || 7.5) + delta).toFixed(1))));
+      state.sleepHistory[lastIdx] = next;
+      saveState();
+      render();
+    }
+
+    function addMove(mins) {
+      state.moveUndoStack.push(state.moveMinutes);
+      state.moveMinutes += mins;
+      saveState();
+      render();
+    }
+
+    function undoMove() {
+      if (!state.moveUndoStack.length) return;
+      state.moveMinutes = state.moveUndoStack.pop();
+      saveState();
+      render();
+    }
+
+    function addProtein(grams) {
+      state.proteinUndoStack.push(state.protein);
+      state.protein += grams;
+      saveState();
+      render();
+    }
+
+    function undoProtein() {
+      if (!state.proteinUndoStack.length) return;
+      state.protein = state.proteinUndoStack.pop();
+      saveState();
+      render();
+    }
+
+    function editProteinGoal() {
+      openModal('Protein Goal (grams)', `
+        <input id="modal-prot-goal" type="number" min="30" max="400" value="${state.proteinGoal}"
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm font-mono text-white" />
+      `, () => {
+        const val = parseInt(document.getElementById('modal-prot-goal').value, 10);
+        if (val > 0) { state.proteinGoal = val; saveState(); render(); }
+        closeModal();
+      });
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      h.done = !h.done;
+      h.streak = Math.max(0, (h.streak || 0) + (h.done ? 1 : -1));
+      saveState();
+      render();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function openAddHabitModal() {
+      openModal('Add Daily Habit', `
+        <input id="modal-habit-name" type="text" placeholder="e.g., Cold shower"
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm text-white" />
+      `, () => {
+        const name = document.getElementById('modal-habit-name').value.trim();
+        if (name) {
+          state.habits.push({ id: uid(), name, done: false, streak: 0 });
+          saveState();
+          render();
+        }
+        closeModal();
+      });
+    }
+
+    function adjustReading(delta) {
+      state.readingPages = Math.max(0, (Number(state.readingPages) || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function editBookModal() {
+      openModal('Edit Book & Goal', `
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-mono text-slate-400 block mb-1">Book Title</label>
+            <input id="modal-book-title" type="text" value="${escapeHtml(state.bookTitle)}"
+              class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-mono text-slate-400 block mb-1">Daily Page Goal</label>
+            <input id="modal-book-goal" type="number" min="1" value="${state.readingGoal}"
+              class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm font-mono text-white" />
+          </div>
+        </div>
+      `, () => {
+        const t = document.getElementById('modal-book-title').value.trim();
+        const g = parseInt(document.getElementById('modal-book-goal').value, 10);
+        if (t) state.bookTitle = t;
+        if (g > 0) state.readingGoal = g;
+        saveState();
+        render();
+        closeModal();
+      });
+    }
+
+    function logDrink(name, calories) {
+      state.drinksToday.push({ id: uid(), name, calories: Number(calories) || 0 });
+      state.dryStreak = 0;
+      saveState();
+      render();
+      showToast(`Logged ${name} (${calories} kcal) · Dry streak reset`);
+    }
+
+    function removeDrink(id) {
+      state.drinksToday = state.drinksToday.filter(d => d.id !== id);
+      saveState();
+      render();
+    }
+
+    function adjustDryStreak(delta) {
+      state.dryStreak = Math.max(0, (Number(state.dryStreak) || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function openCustomDrinkModal() {
+      openModal('Log Custom Drink', `
+        <div class="space-y-3">
+          <input id="modal-drink-name" type="text" placeholder="Drink name (e.g., IPA, Margarita)"
+            class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm text-white" />
+          <input id="modal-drink-cals" type="number" min="0" value="180" placeholder="Calories"
+            class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm font-mono text-white" />
+        </div>
+      `, () => {
+        const name = document.getElementById('modal-drink-name').value.trim() || 'Drink';
+        const cals = parseInt(document.getElementById('modal-drink-cals').value, 10) || 0;
+        logDrink(name, cals);
+        closeModal();
+      }, 'Log Drink');
+    }
+
+    function editWeekDay(day) {
+      openModal(`Plan for ${day}`, `
+        <textarea id="modal-week-text" rows="3"
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm text-white">${escapeHtml(state.weekPlan[day] || '')}</textarea>
+      `, () => {
+        state.weekPlan[day] = document.getElementById('modal-week-text').value.trim();
+        saveState();
+        render();
+        closeModal();
+      });
+    }
+
+    function toggleBodyPart(part) {
+      if (state.selectedBodyParts.includes(part)) {
+        state.selectedBodyParts = state.selectedBodyParts.filter(p => p !== part);
+      } else {
+        state.selectedBodyParts.push(part);
+      }
+      saveState();
+      render();
+    }
+
+    function adjustWorkoutStreak(delta) {
+      state.workoutStreak = Math.max(0, (Number(state.workoutStreak) || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function handleAddWorkout(e) {
+      e.preventDefault();
+      const name = document.getElementById('wo-name').value.trim();
+      const calories = parseInt(document.getElementById('wo-cals').value, 10) || 0;
+      const duration = parseInt(document.getElementById('wo-dur').value, 10) || 0;
+      const parts = state.selectedBodyParts.length ? [...state.selectedBodyParts] : ['Full Body'];
+      const todayKey = getLocalDateKey();
+      const alreadyLoggedToday = state.workouts.some(w => w.date === todayKey);
+
+      state.workouts.unshift({ id: uid(), name, parts, calories, duration, date: todayKey });
+      if (!alreadyLoggedToday) state.workoutStreak += 1;
+      state.moveMinutes += duration;
+      saveState();
+      render();
+      showToast(`Logged ${name} (${calories} kcal)`);
+    }
+
+    function deleteWorkout(id) {
+      state.workouts = state.workouts.filter(w => w.id !== id);
+      saveState();
+      render();
+    }
+
+    function toggleWeightUnit() {
+      const toKg = state.weightUnit === 'lbs';
+      const factor = toKg ? 0.453592 : 2.20462;
+      state.weightUnit = toKg ? 'kg' : 'lbs';
+      state.weightGoal = Number((state.weightGoal * factor).toFixed(1));
+      state.weightLogs.forEach(l => { l.weight = Number((l.weight * factor).toFixed(1)); });
+      saveState();
+      render();
+    }
+
+    function editWeightGoalModal() {
+      openModal(`Target Weight (${state.weightUnit})`, `
+        <input id="modal-weight-goal" type="number" step="0.1" value="${state.weightGoal}"
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm font-mono text-white" />
+      `, () => {
+        const val = parseFloat(document.getElementById('modal-weight-goal').value);
+        if (val > 0) { state.weightGoal = val; saveState(); render(); }
+        closeModal();
+      });
+    }
+
+    function handleLogWeight(e) {
+      e.preventDefault();
+      const input = document.getElementById('weight-input');
+      const val = parseFloat(input.value);
+      if (!val || val <= 0) return;
+      state.weightLogs.push({ id: uid(), weight: val, date: getLocalDateKey() });
+      input.value = '';
+      saveState();
+      render();
+      showToast(`Logged ${val} ${state.weightUnit}`);
+    }
+
+    function deleteWeightLog(id) {
+      state.weightLogs = state.weightLogs.filter(w => w.id !== id);
+      saveState();
+      render();
+    }
+
+    function openAddPrModal() {
+      openModal('Add Strength / Fitness PR', `
+        <div class="space-y-3">
+          <input id="pr-name" type="text" placeholder="Exercise (e.g., Overhead Press)"
+            class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="pr-val" type="number" step="0.1" placeholder="Current Best"
+              class="rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm font-mono text-white" />
+            <input id="pr-unit" type="text" value="lbs" placeholder="Unit (lbs/reps/min)"
+              class="rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm font-mono text-white" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300">
+            <input id="pr-lower" type="checkbox" class="rounded" /> Lower is better (e.g., run time)
+          </label>
+        </div>
+      `, () => {
+        const name = document.getElementById('pr-name').value.trim();
+        const val = parseFloat(document.getElementById('pr-val').value);
+        const unit = document.getElementById('pr-unit').value.trim() || 'lbs';
+        const lowerIsBetter = document.getElementById('pr-lower').checked;
+        if (name && !isNaN(val)) {
+          state.prs.push({ id: uid(), name, value: val, startValue: val, unit, lowerIsBetter, date: getLocalDateKey() });
+          saveState();
+          render();
+        }
+        closeModal();
+      }, 'Add PR');
+    }
+
+    function openUpdatePrModal(id) {
+      const pr = state.prs.find(p => p.id === id);
+      if (!pr) return;
+      openModal(`Update ${pr.name} PR`, `
+        <input id="pr-new-val" type="number" step="0.1" value="${pr.value}"
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2.5 text-sm font-mono text-white" />
+      `, () => {
+        const val = parseFloat(document.getElementById('pr-new-val').value);
+        if (!isNaN(val)) {
+          pr.value = val;
+          pr.date = getLocalDateKey();
+          saveState();
+          render();
+          showToast(`New ${pr.name} PR: ${val} ${pr.unit}!`);
+        }
+        closeModal();
+      }, 'Save PR');
+    }
+
+    function deletePr(id) {
+      state.prs = state.prs.filter(p => p.id !== id);
+      saveState();
+      render();
+    }
+
+    function handleAddMoneyEntry(e) {
+      e.preventDefault();
+      const account = document.getElementById('money-account').value;
+      const amount = parseFloat(document.getElementById('money-amount').value);
+      const note = document.getElementById('money-note').value.trim();
+      if (isNaN(amount) || amount === 0) return;
+
+      if (account === 'invested') state.invested = Math.max(0, (Number(state.invested) || 0) + amount);
+      else state.hysa = Math.max(0, (Number(state.hysa) || 0) + amount);
+
+      state.moneyLedger.unshift({ id: uid(), account, amount, note, date: getLocalDateKey() });
+      document.getElementById('money-amount').value = '';
+      document.getElementById('money-note').value = '';
+      saveState();
+      render();
+      showToast(`Added ${formatMoney(amount)} to ${account.toUpperCase()}`);
+    }
+
+    function deleteMoneyEntry(id) {
+      const entry = state.moneyLedger.find(m => m.id === id);
+      if (entry) {
+        if (entry.account === 'invested') state.invested = Math.max(0, state.invested - entry.amount);
+        else state.hysa = Math.max(0, state.hysa - entry.amount);
+      }
+      state.moneyLedger = state.moneyLedger.filter(m => m.id !== id);
+      saveState();
+      render();
+    }
+
+    function editMoneySettingsModal() {
+      openModal('Money Goals & Monthly Pace', `
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-mono text-slate-400 block mb-1">Invested Goal ($)</label>
+            <input id="m-inv-goal" type="number" value="${state.investedGoal}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-mono text-slate-400 block mb-1">HYSA Goal ($)</label>
+            <input id="m-hysa-goal" type="number" value="${state.hysaGoal}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-mono text-slate-400 block mb-1">Monthly Invest ($)</label>
+            <input id="m-inv-rate" type="number" value="${state.monthlyInvestRate}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-mono text-slate-400 block mb-1">Monthly HYSA ($)</label>
+            <input id="m-hysa-rate" type="number" value="${state.monthlyHysaRate}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs font-mono text-slate-400 block mb-1">HYSA APY (%)</label>
+            <input id="m-apy" type="number" step="0.1" value="${state.hysaApy}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+        </div>
+      `, () => {
+        state.investedGoal = parseFloat(document.getElementById('m-inv-goal').value) || state.investedGoal;
+        state.hysaGoal = parseFloat(document.getElementById('m-hysa-goal').value) || state.hysaGoal;
+        state.monthlyInvestRate = parseFloat(document.getElementById('m-inv-rate').value) || 0;
+        state.monthlyHysaRate = parseFloat(document.getElementById('m-hysa-rate').value) || 0;
+        state.hysaApy = parseFloat(document.getElementById('m-apy').value) || 0;
+        saveState();
+        render();
+        closeModal();
+      });
+    }
+
+    function edit2027WordModal() {
+      openModal('My Word for 2027', `
+        <div class="space-y-3">
+          <input id="w27-word" type="text" value="${escapeHtml(state.word2027)}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm font-bold uppercase text-white" />
+          <input id="w27-mantra" type="text" value="${escapeHtml(state.mantra2027)}" class="w-full rounded-xl bg-slate-950 border border-blue-400/30 px-3.5 py-2 text-sm text-white" />
+        </div>
+      `, () => {
+        const w = document.getElementById('w27-word').value.trim();
+        const m = document.getElementById('w27-mantra').value.trim();
+        if (w) state.word2027 = w.toUpperCase();
+        if (m) state.mantra2027 = m;
+        saveState();
+        render();
+        closeModal();
+      });
+    }
+
+    function copy2027Prompt() {
+      const proj = get2027Projections();
+      const txt = `2027 Plan (${state.word2027})\nMantra: ${state.mantra2027}\nProjected Wealth: ${formatMoney(proj.projTotalWealth)}\nProjected Workouts: ${proj.projWorkouts}\nMilestones:\n${state.milestones2027.map(m => `- [${m.done ? 'x' : ' '}] ${m.text}`).join('\n')}`;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied 2027 Plan to clipboard!');
+    }
+
+    function toggleMilestone(id) {
+      const ms = state.milestones2027.find(m => m.id === id);
+      if (ms) { ms.done = !ms.done; saveState(); render(); }
+    }
+
+    function deleteMilestone(id) {
+      state.milestones2027 = state.milestones2027.filter(m => m.id !== id);
+      saveState();
+      render();
+    }
+
+    function addMilestone(e) {
+      e.preventDefault();
+      const input = document.getElementById('milestone-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.milestones2027.push({ id: uid(), text, done: false });
+      input.value = '';
+      saveState();
+      render();
+    }
+
+    function handleAddNote(e) {
+      e.preventDefault();
+      const title = document.getElementById('note-title').value.trim();
+      const body = document.getElementById('note-body').value.trim();
+      if (!title || !body) return;
+      state.notes.unshift({ id: uid(), title, body, updated: getLocalDateKey() });
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-body').value = '';
+      saveState();
+      render();
+      showToast('Note saved');
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      saveState();
+      render();
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      state.userName = document.getElementById('me-name').value.trim() || 'Alex';
+      state.waterGoal = parseInt(document.getElementById('me-water').value, 10) || 8;
+      state.moveGoal = parseInt(document.getElementById('me-move').value, 10) || 30;
+      state.proteinGoal = parseInt(document.getElementById('me-protein').value, 10) || 160;
+      state.readingGoal = parseInt(document.getElementById('me-read').value, 10) || 20;
+      saveState();
+      render();
+      showToast('Profile & targets saved');
+    }
+
+    function exportJsonBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027-tracker-backup-${getLocalDateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded');
+    }
+
+    function openImportJsonModal() {
+      openModal('Import JSON Backup', `
+        <textarea id="import-json-box" rows="6" placeholder="Paste your exported JSON backup here..."
+          class="w-full rounded-xl bg-slate-950 border border-blue-400/30 p-3 text-xs font-mono text-white"></textarea>
+      `, () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('import-json-box').value);
+          state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          saveState();
+          applyTheme();
+          render();
+          closeModal();
+          showToast('Backup imported!');
+        } catch (err) {
+          showToast('Invalid JSON format');
+        }
+      }, 'Import');
+    }
+
+    function confirmResetApp() {
+      openModal('Reset All Data?', `
+        <p class="text-sm text-slate-300">This resets all local logs back to clean starter data. Your Cloud Sync config stays untouched.</p>
+      `, () => {
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        applyTheme();
+        render();
+        closeModal();
+        showToast('App reset to defaults');
+      }, 'Reset');
+    }
+
+    /* =====================================================================
+       MAIN RENDER PIPELINE (WITH ERROR BOUNDARY)
+    ===================================================================== */
+    function render() {
+      try {
+        renderNav();
+        const root = document.getElementById('app-root');
+        if (!root) return;
+
+        let html = '';
+        switch (state.activeTab) {
+          case 'week': html = renderWeek(); break;
+          case 'workouts': html = renderWorkouts(); break;
+          case 'money': html = renderMoney(); break;
+          case '2027': html = render2027(); break;
+          case 'notes': html = renderNotes(); break;
+          case 'me': html = renderMe(); break;
+          case 'today':
+          default:
+            state.activeTab = 'today';
+            html = renderToday();
+            break;
+        }
+        root.innerHTML = html;
+        updateSyncBadge();
+        if (state.activeTab === 'me') {
+          mountCloudSyncCard(false);
+        }
+      } catch (err) {
+        console.error('Render error:', err);
+        const root = document.getElementById('app-root');
+        if (root) {
+          root.innerHTML = `
+            <div class="bento-card p-6 max-w-lg mx-auto text-center space-y-3 mt-10">
+              <div class="font-display text-2xl font-bold text-white">Display Recovery</div>
+              <p class="text-xs font-mono text-slate-400">${escapeHtml(err.message)}</p>
+              <button onclick="localStorage.removeItem('${STORAGE_KEY}'); location.reload();" class="px-5 py-2 rounded-xl btn-glow text-xs font-semibold">Reset & Reload</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    /* =====================================================================
+       REAL-TIME PC <-> IPHONE CLOUD SYNC (FIREBASE RTDB REST + SSE)
+    ===================================================================== */
+    let syncConfig = loadSyncConfig();
+    let syncStatus = { state: syncConfig.enabled ? 'connecting' : 'offline', lastSynced: null, error: null };
+    let syncPushTimer = null;
+    let syncEventSource = null;
+    let syncPollTimer = null;
+    let isApplyingRemote = false;
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (!raw) return { enabled: false, dbUrl: '', syncKey: '' };
+        const parsed = JSON.parse(raw);
+        return {
+          enabled: Boolean(parsed.enabled && parsed.dbUrl && parsed.syncKey),
+          dbUrl: String(parsed.dbUrl || ''),
+          syncKey: String(parsed.syncKey || '')
+        };
+      } catch (e) {
+        return { enabled: false, dbUrl: '', syncKey: '' };
+      }
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      } catch (e) {}
+    }
+
+    function normalizeDbUrl(url) {
+      let clean = String(url || '').trim();
+      if (!clean) return '';
+      if (!/^https?:\/\//i.test(clean)) clean = 'https://' + clean;
+      return clean.replace(/\/+$/, '');
+    }
+
+    function sanitizeSyncKey(key) {
+      return String(key || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64);
+    }
+
+    function getSyncEndpoint() {
+      const base = normalizeDbUrl(syncConfig.dbUrl);
+      const key = sanitizeSyncKey(syncConfig.syncKey);
+      if (!base || !key) return null;
+      return `${base}/tracker_2027/${encodeURIComponent(key)}.json`;
+    }
+
+    function generateRandomSyncKey() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let seg1 = '', seg2 = '';
+      for (let i = 0; i < 6; i++) seg1 += chars[Math.floor(Math.random() * chars.length)];
+      for (let i = 0; i < 6; i++) seg2 += chars[Math.floor(Math.random() * chars.length)];
+      const input = document.getElementById('sync-key-input');
+      if (input) input.value = `2027-${seg1}-${seg2}`;
+      showToast('Generated private sync key');
+    }
+
+    function setSyncStatus(nextState, errorMsg = null) {
+      syncStatus.state = nextState;
+      syncStatus.error = errorMsg;
+      if (nextState === 'synced') {
+        syncStatus.lastSynced = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+      updateSyncBadge();
+      if (state.activeTab === 'me') mountCloudSyncCard(true);
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-label');
+      if (!dot || !label) return;
+
+      const styles = {
+        offline:    { dot: 'bg-slate-500', text: 'Offline' },
+        connecting: { dot: 'bg-blue-400 animate-pulse', text: 'Connecting' },
+        syncing:    { dot: 'bg-blue-400 animate-pulse', text: 'Syncing' },
+        synced:     { dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]', text: 'Synced' },
+        error:      { dot: 'bg-rose-400', text: 'Sync Err' }
+      };
+      const cfg = styles[syncStatus.state] || styles.offline;
+      dot.className = `w-2 h-2 rounded-full ${cfg.dot}`;
+      label.textContent = cfg.text;
+    }
+
+    function openCloudSyncPanel() {
+      switchTab('me');
+      setTimeout(() => {
+        const card = document.getElementById('cloud-sync-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function applyRemotePayload(payload, silent = false) {
+      if (!payload || !payload.state || typeof payload.state !== 'object') return false;
+      const remoteTs = Number(payload.updatedAt) || 0;
+      const localTs = Number(state.updatedAt) || 0;
+      if (remoteTs <= localTs) return false;
+
+      try {
+        isApplyingRemote = true;
+        const keepTab = state.activeTab;
+        const merged = { ...structuredClone(DEFAULT_STATE), ...payload.state };
+        merged.activeTab = keepTab;
+        merged.updatedAt = remoteTs;
+        state = merged;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyTheme();
+        render();
+        setSyncStatus('synced');
+        if (!silent) showToast('Synced update from other device');
+        return true;
+      } catch (err) {
+        return false;
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      const endpoint = getSyncEndpoint();
+      if (!syncConfig.enabled || !endpoint || isApplyingRemote) return;
+      setSyncStatus('syncing');
+      try {
+        const ts = state.updatedAt || Date.now();
+        state.updatedAt = ts;
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ updatedAt: ts, state })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('synced');
+        if (!silent) showToast('Pushed to cloud');
+      } catch (err) {
+        setSyncStatus('error', err.message || 'Push failed');
+        if (!silent) showToast('Cloud push failed — check DB URL & rules');
+      }
+    }
+
+    async function pullFromCloud(silent = true, pushIfEmpty = false) {
+      const endpoint = getSyncEndpoint();
+      if (!syncConfig.enabled || !endpoint) return;
+      setSyncStatus('syncing');
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.state) {
+          if (pushIfEmpty) await pushToCloud(true);
+          else setSyncStatus('synced');
+          return;
+        }
+        const applied = applyRemotePayload(data, silent);
+        if (!applied) {
+          if ((Number(state.updatedAt) || 0) > (Number(data.updatedAt) || 0)) {
+            await pushToCloud(true);
+          } else {
+            setSyncStatus('synced');
+          }
+        }
+        if (!silent && !applied) showToast('Already up to date');
+      } catch (err) {
+        setSyncStatus('error', err.message || 'Pull failed');
+        if (!silent) showToast('Cloud pull failed — check DB URL & rules');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!syncConfig.enabled || isApplyingRemote) return;
+      clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => { pushToCloud(true); }, 650);
+    }
+
+    function stopCloudListeners() {
+      if (syncEventSource) {
+        try { syncEventSource.close(); } catch (e) {}
+        syncEventSource = null;
+      }
+      if (syncPollTimer) {
+        clearInterval(syncPollTimer);
+        syncPollTimer = null;
+      }
+    }
+
+    function startCloudSync() {
+      stopCloudListeners();
+      const endpoint = getSyncEndpoint();
+      if (!syncConfig.enabled || !endpoint) {
+        setSyncStatus('offline');
+        return;
+      }
+      pullFromCloud(true, true);
+
+      if (typeof EventSource !== 'undefined') {
+        try {
+          syncEventSource = new EventSource(endpoint);
+          syncEventSource.addEventListener('put', (evt) => {
+            try {
+              const msg = JSON.parse(evt.data);
+              if (msg && msg.path === '/' && msg.data) {
+                applyRemotePayload(msg.data, false);
+              }
+            } catch (e) {}
+          });
+        } catch (e) {}
+      }
+
+      syncPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') pullFromCloud(true, false);
+      }, 20000);
+    }
+
+    function handleSaveSyncConfig(e) {
+      e.preventDefault();
+      const dbUrl = normalizeDbUrl(document.getElementById('sync-url-input').value);
+      const syncKey = sanitizeSyncKey(document.getElementById('sync-key-input').value);
+      if (!dbUrl || !syncKey) {
+        showToast('Enter both a Database URL and a Sync Key');
+        return;
+      }
+      syncConfig = { enabled: true, dbUrl, syncKey };
+      saveSyncConfig();
+      startCloudSync();
+      showToast('Cloud Sync connected!');
+      mountCloudSyncCard(true);
+    }
+
+    function disconnectCloudSync() {
+      stopCloudListeners();
+      syncConfig.enabled = false;
+      saveSyncConfig();
+      setSyncStatus('offline');
+      showToast('Cloud Sync disconnected');
+      mountCloudSyncCard(true);
+    }
+
+    function copyPairingLink() {
+      if (!syncConfig.dbUrl || !syncConfig.syncKey) {
+        showToast('Connect Cloud Sync first');
+        return;
+      }
+      try {
+        const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+          dbUrl: syncConfig.dbUrl,
+          syncKey: syncConfig.syncKey
+        }))));
+        const baseUrl = window.location.href.split('#')[0];
+        const link = `${baseUrl}#sync=${payload}`;
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Pairing link copied! Open it on your iPhone.');
+      } catch (err) {
+        showToast('Could not copy pairing link');
+      }
+    }
+
+    function checkPairingHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#sync=')) return false;
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
+        if (decoded && decoded.dbUrl && decoded.syncKey) {
+          syncConfig = {
+            enabled: true,
+            dbUrl: normalizeDbUrl(decoded.dbUrl),
+            syncKey: sanitizeSyncKey(decoded.syncKey)
+          };
+          saveSyncConfig();
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function mountCloudSyncCard(replaceExisting = false) {
+      const container = document.querySelector('#app-root > .view-enter');
+      if (!container) return;
+      const existing = document.getElementById('cloud-sync-card');
+      if (existing && !replaceExisting) return;
+
+      const statusBadge = {
+        offline: `<span class="px-2.5 py-1 rounded-full bg-white/[0.06] text-slate-400 text-[11px] font-mono">Offline (Local Only)</span>`,
+        connecting: `<span class="px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-mono">Connecting...</span>`,
+        syncing: `<span class="px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-mono">Syncing...</span>`,
+        synced: `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-mono">● Connected${syncStatus.lastSynced ? ' · ' + syncStatus.lastSynced : ''}</span>`,
+        error: `<span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-[11px] font-mono">Error: ${escapeHtml(syncStatus.error || 'Check URL')}</span>`
+      }[syncStatus.state] || '';
+
+      const html = `
+        <section id="cloud-sync-card" class="bento-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="card-label">☁ Real-Time PC ↔ iPhone Sync</span>
+              <div class="text-xs text-slate-400 mt-0.5">Live cloud sync via your free private Firebase Realtime Database</div>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <form onsubmit="handleSaveSyncConfig(event)" class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-mono text-slate-400 block mb-1">Firebase Realtime Database URL</label>
+                <input id="sync-url-input" type="url" value="${escapeHtml(syncConfig.dbUrl)}"
+                  placeholder="https://your-app-default-rtdb.firebaseio.com"
+                  class="w-full rounded-xl bg-slate-950/80 border border-blue-400/20 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-blue-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-mono text-slate-400">Private Sync Key</label>
+                  <button type="button" onclick="generateRandomSyncKey()" class="text-[11px] font-mono text-accent hover:underline">Generate Key</button>
+                </div>
+                <input id="sync-key-input" type="text" value="${escapeHtml(syncConfig.syncKey)}"
+                  placeholder="e.g., alex-2027-secret"
+                  class="w-full rounded-xl bg-slate-950/80 border border-blue-400/20 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-blue-400" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" class="px-5 py-2 rounded-xl btn-glow text-xs font-semibold">
+                ${syncConfig.enabled ? 'Update & Reconnect' : 'Connect & Sync Now'}
+              </button>
+              ${syncConfig.enabled ? `
+                <button type="button" onclick="pullFromCloud(false, false)" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-mono text-slate-200">↓ Pull</button>
+                <button type="button" onclick="pushToCloud(false)" class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-mono text-slate-200">↑ Push</button>
+                <button type="button" onclick="copyPairingLink()" class="px-3.5 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-400/30 text-xs font-mono text-blue-200">🔗 Copy iPhone Pairing Link</button>
+                <button type="button" onclick="disconnectCloudSync()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/20 text-xs font-mono text-rose-300 ml-auto">Disconnect</button>
+              ` : ''}
+            </div>
+          </form>
+
+          <details class="mt-4 pt-3 border-t border-white/[0.07] text-xs text-slate-400">
+            <summary class="cursor-pointer font-mono text-accent hover:underline select-none">How to set up free sync in 2 minutes (Step-by-step)</summary>
+            <ol class="list-decimal list-inside space-y-1.5 mt-3 text-slate-300 leading-relaxed">
+              <li>Go to <span class="font-mono text-blue-300">console.firebase.google.com</span> and click <strong>Create a project</strong> (free Spark plan).</li>
+              <li>Open <strong>Build → Realtime Database → Create Database</strong> and start in <strong>Test Mode</strong>.</li>
+              <li>Copy the database URL shown at the top (ends in <span class="font-mono text-blue-300">.firebaseio.com</span>) and paste it above.</li>
+              <li>Click <strong>Generate Key</strong>, hit <strong>Connect & Sync Now</strong>, then tap <strong>Copy iPhone Pairing Link</strong> and open it on your iPhone!</li>
+            </ol>
+          </details>
+        </section>
+      `;
+
+      if (existing) existing.outerHTML = html;
+      else container.insertAdjacentHTML('beforeend', html);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && syncConfig.enabled) pullFromCloud(true, false);
+    });
+    window.addEventListener('focus', () => {
+      if (syncConfig.enabled) pullFromCloud(true, false);
+    });
+
+    /* =====================================================================
+       INITIALIZE APP
+    ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      const pairedFromLink = checkPairingHash();
+      applyTheme();
+      const rolled = checkMidnightRollover(false);
+      updateLiveClock();
+      setInterval(updateLiveClock, 15000);
+      setInterval(() => {
+        if (checkMidnightRollover(false)) {
+          render();
+          showToast('New day rolled over! Yesterday archived.');
+        }
+      }, 60000);
+      render();
+      if (syncConfig.enabled) startCloudSync();
+      else updateSyncBadge();
+      if (pairedFromLink) showToast('Paired via link! Syncing your data...');
+      if (rolled) showToast('New day rolled over! Yesterday archived.');
+    });
+  </script>
+</body>
+</html>
